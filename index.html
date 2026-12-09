@@ -242,6 +242,17 @@
       }
       .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .card .thumb svg { width: 64px; height: 64px; stroke: var(--muted); opacity: .55; }
+      .thumb-zoom {
+        width: 100%; height: 100%; min-height: 0; padding: 0; border: 0;
+        background: transparent; cursor: zoom-in; display: block;
+      }
+      .thumb-zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+      .zoom-hint {
+        position: absolute; bottom: 10px; inset-inline-start: 10px; z-index: 2;
+        width: 36px; height: 36px; border-radius: 50%; pointer-events: none;
+        background: rgba(12, 10, 6, 0.62); display: grid; place-items: center;
+      }
+      .card .thumb .zoom-hint svg { width: 18px; height: 18px; stroke: #fff; opacity: 1; }
       .gallery-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px 10px 0; }
       .gallery-thumbs button {
         border: 2px solid transparent; border-radius: 10px; padding: 0; overflow: hidden;
@@ -370,6 +381,71 @@
         .visitor-stat {
           border-inline-start: 0; padding-inline-start: 0;
           border-top: 1px solid var(--hero-line); padding-top: 20px; width: 100%;
+        }
+      }
+
+      /* ---------- Product image lightbox ---------- */
+      body.lb-open { overflow: hidden; }
+      .lightbox {
+        position: fixed; inset: 0; z-index: 100;
+        background: rgba(10, 8, 5, 0.95);
+        display: grid; place-items: center;
+        padding: 64px 14px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .lb-stage {
+        margin: 0; max-width: min(1100px, 100%); max-height: 100%;
+        display: flex; flex-direction: column; align-items: center; gap: 12px;
+      }
+      .lb-img {
+        display: block; max-width: 100%;
+        max-height: calc(100dvh - 170px);
+        width: auto; height: auto; object-fit: contain;
+        border-radius: 12px; background: #fff;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+        touch-action: pan-y; user-select: none; -webkit-user-select: none;
+      }
+      .lb-caption {
+        color: #f7f3ea; font-weight: 800; font-size: 16px; text-align: center;
+        line-height: 1.5; max-width: 90vw;
+      }
+      .lb-btn {
+        position: absolute; z-index: 2; flex: none; padding: 0; cursor: pointer;
+        width: 50px; height: 50px; min-height: 50px; border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(28, 24, 17, 0.72); color: #fff;
+        display: grid; place-items: center;
+        backdrop-filter: blur(6px);
+      }
+      .lb-btn:hover { background: rgba(58, 48, 32, 0.9); }
+      .lb-btn:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 2px; }
+      .lb-btn svg { width: 26px; height: 26px; }
+      .lb-close {
+        top: calc(14px + env(safe-area-inset-top, 0px)); inset-inline-end: 14px;
+        width: 52px; height: 52px; min-height: 52px;
+      }
+      .lb-prev { top: 50%; transform: translateY(-50%); inset-inline-start: 14px; }
+      .lb-next { top: 50%; transform: translateY(-50%); inset-inline-end: 14px; }
+      .lb-counter {
+        position: absolute; z-index: 2;
+        top: calc(22px + env(safe-area-inset-top, 0px)); right: 18px;
+        color: #f7f3ea; font-weight: 800; font-size: 16px;
+        direction: ltr; unicode-bidi: embed; font-variant-numeric: tabular-nums;
+        background: rgba(28, 24, 17, 0.72); border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 999px; padding: 4px 14px; line-height: 1.6;
+      }
+      @media (max-width: 640px) {
+        .lightbox { padding-inline: 8px; }
+        .lb-img { max-height: calc(100dvh - 160px); border-radius: 10px; }
+        .lb-prev { inset-inline-start: 8px; }
+        .lb-next { inset-inline-end: 8px; }
+        .lb-btn { width: 46px; height: 46px; min-height: 46px; }
+        .lb-close { width: 50px; height: 50px; min-height: 50px; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .lightbox:not([hidden]) .lb-img { animation: lb-in .18s ease-out; }
+        @keyframes lb-in {
+          from { opacity: 0; transform: scale(0.985); }
+          to { opacity: 1; transform: scale(1); }
         }
       }
 
@@ -594,6 +670,23 @@
     </a>
 
     <a class="app-download" href="https://beckhamstore.github.io/beckham-store/BECKHAM-STORE.apk" download="BECKHAM-STORE.apk">📱 تنزيل التطبيق</a>
+
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="عارض صور المنتج">
+      <span class="lb-counter" id="lbCounter" aria-live="polite"></span>
+      <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="إغلاق العارض" title="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="الصورة السابقة" title="الصورة السابقة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <figure class="lb-stage" id="lbStage">
+        <img class="lb-img" id="lbImg" alt="" draggable="false" />
+        <figcaption class="lb-caption" id="lbCaption"></figcaption>
+      </figure>
+      <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="الصورة التالية" title="الصورة التالية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+    </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
 
@@ -1021,13 +1114,18 @@
           var images = (p.images && p.images.length) ? p.images
             : (p.img ? [{ src: p.img, alt: p.name }] : []);
           var thumb = images.length
-            ? '<img class="gallery-main" src="' + esc(images[0].src) + '" alt="' + esc(images[0].alt || p.name) + '" loading="lazy" />'
+            ? '<button type="button" class="thumb-zoom" aria-label="تكبير صورة: ' + esc(images[0].alt || p.name) + '">' +
+                '<img class="gallery-main" src="' + esc(images[0].src) + '" alt="' + esc(images[0].alt || p.name) + '" loading="lazy" />' +
+              "</button>" +
+              '<span class="zoom-hint" aria-hidden="true">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>' +
+              "</span>"
             : (CAT_ICONS[p.category] || CAT_ICONS.accessories);
           var gallery = "";
           if (images.length > 1) {
             gallery = '<div class="gallery-thumbs" role="group" aria-label="صور ' + esc(p.name) + '">';
             images.forEach(function (im, idx) {
-              gallery += '<button type="button" class="gallery-thumb" data-src="' + esc(im.src) +
+              gallery += '<button type="button" class="gallery-thumb" data-index="' + idx + '" data-src="' + esc(im.src) +
                 '" data-alt="' + esc(im.alt || p.name) + '" aria-pressed="' + (idx === 0 ? "true" : "false") +
                 '" aria-label="عرض صورة: ' + esc(im.alt || p.name) + '">' +
                 '<img src="' + esc(im.src) + '" alt="" loading="lazy" /></button>';
@@ -1075,6 +1173,8 @@
               main.src = this.getAttribute("data-src");
               main.alt = this.getAttribute("data-alt") || "";
             }
+            var zoomBtn = card.querySelector(".thumb-zoom");
+            if (zoomBtn) zoomBtn.setAttribute("aria-label", "تكبير صورة: " + (this.getAttribute("data-alt") || ""));
             var siblings = card.querySelectorAll(".gallery-thumb");
             for (var k = 0; k < siblings.length; k++) {
               siblings[k].setAttribute("aria-pressed", siblings[k] === this ? "true" : "false");
@@ -1229,6 +1329,177 @@
         }
       }
 
+      /* ---------- Product image lightbox ---------- */
+      var lb = {
+        open: false, images: [], index: 0, name: "", card: null,
+        lastFocus: null, historyPushed: false, suppressPop: false,
+        touchX: null, touchY: null, swipedAt: 0
+      };
+
+      function lbRender() {
+        var im = lb.images[lb.index];
+        if (!im) return;
+        var img = $("lbImg");
+        img.src = im.src;
+        img.alt = im.alt || lb.name;
+        $("lbCaption").textContent = lb.name;
+        var multi = lb.images.length > 1;
+        $("lbCounter").hidden = !multi;
+        $("lbCounter").textContent = (lb.index + 1) + " / " + lb.images.length;
+        $("lbPrev").hidden = !multi;
+        $("lbNext").hidden = !multi;
+        /* Preload the neighbours so arrows/swipe feel instant. */
+        if (multi) {
+          [1, -1].forEach(function (d) {
+            var n = lb.images[(lb.index + d + lb.images.length) % lb.images.length];
+            if (n) { var pre = new Image(); pre.src = n.src; }
+          });
+        }
+      }
+
+      function lbSyncCard() {
+        if (!lb.card || !lb.card.isConnected) return;
+        var im = lb.images[lb.index];
+        if (!im) return;
+        var main = lb.card.querySelector(".gallery-main");
+        if (main) { main.src = im.src; main.alt = im.alt || lb.name; }
+        var zoomBtn = lb.card.querySelector(".thumb-zoom");
+        if (zoomBtn) zoomBtn.setAttribute("aria-label", "تكبير صورة: " + (im.alt || lb.name));
+        var thumbs = lb.card.querySelectorAll(".gallery-thumb");
+        for (var i = 0; i < thumbs.length; i++) {
+          thumbs[i].setAttribute("aria-pressed", i === lb.index ? "true" : "false");
+        }
+      }
+
+      function lbGo(delta) {
+        if (!lb.open || lb.images.length < 2) return;
+        lb.index = (lb.index + delta + lb.images.length) % lb.images.length;
+        lbRender();
+        lbSyncCard();
+      }
+
+      function openLightbox(images, index, name, card, trigger) {
+        if (!images.length) return;
+        lb.images = images;
+        lb.index = Math.max(0, Math.min(index, images.length - 1));
+        lb.name = name || "";
+        lb.card = card || null;
+        lb.lastFocus = trigger || null;
+        lb.open = true;
+        lbRender();
+        $("lightbox").hidden = false;
+        document.body.classList.add("lb-open");
+        /* A history entry lets the phone/browser back button close the
+           viewer instead of leaving the page. */
+        lb.historyPushed = false;
+        try {
+          history.pushState({ beckhamLightbox: true }, "");
+          lb.historyPushed = true;
+        } catch (e) {}
+        $("lbClose").focus({ preventScroll: true });
+      }
+
+      function closeLightbox(fromPopstate) {
+        if (!lb.open) return;
+        lb.open = false;
+        lbSyncCard();
+        $("lightbox").hidden = true;
+        document.body.classList.remove("lb-open");
+        if (lb.lastFocus && lb.lastFocus.isConnected) lb.lastFocus.focus({ preventScroll: true });
+        if (lb.historyPushed && !fromPopstate) {
+          lb.historyPushed = false;
+          lb.suppressPop = true;
+          try { history.back(); } catch (e) { lb.suppressPop = false; }
+        } else {
+          lb.historyPushed = false;
+        }
+      }
+
+      function initLightbox() {
+        var box = $("lightbox");
+        if (!box) return;
+
+        /* Delegated: works for every current and future product card. */
+        $("grid").addEventListener("click", function (ev) {
+          var zoomBtn = ev.target.closest ? ev.target.closest(".thumb-zoom") : null;
+          if (!zoomBtn) return;
+          var card = zoomBtn.closest(".card");
+          if (!card) return;
+          var thumbs = card.querySelectorAll(".gallery-thumb");
+          var images = [];
+          var index = 0;
+          if (thumbs.length) {
+            for (var i = 0; i < thumbs.length; i++) {
+              images.push({
+                src: thumbs[i].getAttribute("data-src"),
+                alt: thumbs[i].getAttribute("data-alt") || ""
+              });
+              if (thumbs[i].getAttribute("aria-pressed") === "true") index = i;
+            }
+          } else {
+            var main = card.querySelector(".gallery-main");
+            if (!main) return;
+            images.push({ src: main.getAttribute("src"), alt: main.alt || "" });
+          }
+          var title = card.querySelector("h3");
+          openLightbox(images, index, title ? title.textContent : "", card, zoomBtn);
+        });
+
+        $("lbClose").addEventListener("click", function () { closeLightbox(false); });
+        $("lbNext").addEventListener("click", function () { lbGo(1); });
+        $("lbPrev").addEventListener("click", function () { lbGo(-1); });
+
+        /* Tapping anywhere outside the image itself closes the viewer. */
+        box.addEventListener("click", function (ev) {
+          if (Date.now() - lb.swipedAt < 400) return;
+          if (ev.target === box || ev.target === $("lbStage") || ev.target === $("lbCaption")) {
+            closeLightbox(false);
+          }
+        });
+
+        /* Swipe between this product's images (RTL: swipe right = next). */
+        box.addEventListener("touchstart", function (ev) {
+          var t = ev.changedTouches[0];
+          lb.touchX = t.clientX;
+          lb.touchY = t.clientY;
+        }, { passive: true });
+        box.addEventListener("touchmove", function (ev) {
+          if (lb.open) ev.preventDefault();
+        }, { passive: false });
+        box.addEventListener("touchend", function (ev) {
+          if (lb.touchX === null) return;
+          var t = ev.changedTouches[0];
+          var dx = t.clientX - lb.touchX;
+          var dy = t.clientY - lb.touchY;
+          lb.touchX = null;
+          lb.touchY = null;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            lb.swipedAt = Date.now();
+            lbGo(dx > 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        document.addEventListener("keydown", function (ev) {
+          if (!lb.open) return;
+          if (ev.key === "Escape") { closeLightbox(false); }
+          else if (ev.key === "ArrowLeft") { lbGo(1); }
+          else if (ev.key === "ArrowRight") { lbGo(-1); }
+          else if (ev.key === "Tab") {
+            var btns = [$("lbClose"), $("lbPrev"), $("lbNext")].filter(function (b) { return !b.hidden; });
+            var first = btns[0];
+            var last = btns[btns.length - 1];
+            if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+            else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+          }
+        });
+
+        window.addEventListener("popstate", function () {
+          if (lb.suppressPop) { lb.suppressPop = false; return; }
+          if (lb.open) closeLightbox(true);
+        });
+      }
+
+      initLightbox();
       initThemeToggle();
       renderProducts();
       applySettingsToPage();
