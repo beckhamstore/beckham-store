@@ -339,15 +339,6 @@
         background: var(--danger); color: var(--badge-ink); font-weight: 800; font-size: 13px;
         padding: 3px 10px; border-radius: 999px;
       }
-      .wa-mini {
-        position: absolute; bottom: 10px; inset-inline-end: 10px; z-index: 2;
-        width: 44px; height: 44px; min-height: 44px; border: 0; border-radius: 50%;
-        background: var(--wa); cursor: pointer; display: grid; place-items: center;
-        box-shadow: 0 6px 16px rgba(0,0,0,.28); padding: 0;
-      }
-      .wa-mini:hover { background: var(--wa-dark); }
-      .wa-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .card .thumb .wa-mini svg { width: 24px; height: 24px; fill: #fff; stroke: none; opacity: 1; }
       .card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
       .card .cat { font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.4; }
       .card h3 {
@@ -364,7 +355,6 @@
       .price { font-size: 19px; font-weight: 900; line-height: 1.3; }
       .price small { font-size: 12.5px; font-weight: 700; color: var(--muted); }
       .old-price { color: var(--muted); text-decoration: line-through; font-weight: 700; font-size: 14px; }
-      .card .btn-wa { margin-top: 8px; width: 100%; padding: 8px 10px; font-size: 14.5px; min-height: 42px; }
       @media (max-width: 719px) {
         /* The thumbnail strip would eat too much of a half-width card;
            arrows, dots, swipe and tap-to-zoom still cover navigation.
@@ -379,8 +369,6 @@
         .card-prev { inset-inline-start: 5px; }
         .card-next { inset-inline-end: 5px; }
         .zoom-hint { display: none; }
-        .wa-mini { width: 36px; height: 36px; min-height: 36px; bottom: 8px; inset-inline-end: 8px; }
-        .card .thumb .wa-mini svg { width: 20px; height: 20px; }
         .badge { top: 8px; inset-inline-start: 8px; font-size: 12px; padding: 2px 8px; }
         .gallery-dots { bottom: 8px; gap: 0; padding: 2px 4px; }
         .gallery-dot { width: 15px; height: 18px; min-height: 18px; }
@@ -591,7 +579,6 @@
       }
       .card .btn-add-cart { margin-top: 8px; width: 100%; padding: 8px 10px; font-size: 14.5px; min-height: 42px; }
       .card .btn-add-cart svg { width: 18px; height: 18px; flex: none; }
-      .card .btn-wa { margin-top: 7px; }
       body.cart-open { overflow: hidden; }
       .cart-overlay {
         position: fixed; inset: 0; z-index: 90;
@@ -705,8 +692,6 @@
       .co-status.success { color: var(--wa); }
       .co-submit { width: 100%; margin-top: 10px; padding: 13px 18px; font-size: 16.5px; min-height: 52px; }
       .co-submit[disabled] { opacity: .6; cursor: wait; }
-      .co-wa { width: 100%; padding: 12px 18px; font-size: 16px; min-height: 50px; }
-      .co-wa svg { width: 21px; height: 21px; fill: #fff; flex: none; }
       .cart-success { text-align: center; padding: 34px 6px 10px; }
       .cart-success .ok-mark {
         width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%;
@@ -714,7 +699,6 @@
       }
       .cart-success .ok-mark svg { width: 38px; height: 38px; stroke: #fff; }
       .cart-success p { margin: 0 0 20px; font-size: 18px; font-weight: 900; line-height: 1.7; }
-      .cart-success .co-wa { margin-bottom: 10px; }
       .cart-success .btn-ghost { width: 100%; padding: 11px 18px; font-size: 15.5px; min-height: 48px; }
       @media (max-width: 640px) {
         .cart-btn { padding-inline: 12px; }
@@ -988,10 +972,6 @@
             <textarea class="co-textarea" id="coNote" rows="2" maxlength="300" placeholder="أي ملاحظة على الطلب…"></textarea>
             <div class="co-status" id="checkoutStatus" aria-live="polite"></div>
             <button type="submit" class="btn btn-accent co-submit" id="checkoutSubmit">تأكيد الطلب</button>
-            <a class="btn btn-wa co-wa" id="checkoutWaFallback" href="#" target="_blank" rel="noopener" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-              إرسال الطلب واتساب
-            </a>
           </form>
         </div>
 
@@ -1000,10 +980,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <p>تم استلام طلبك بنجاح، هنتواصل معاك للتأكيد</p>
-          <a class="btn btn-wa co-wa" id="checkoutWaSuccess" href="#" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-            إرسال الطلب واتساب
-          </a>
           <button type="button" class="btn btn-ghost" id="cartContinueSuccess">متابعة التسوق</button>
         </div>
       </div>
@@ -1152,13 +1128,6 @@
         return d;
       }
 
-      function orderLink(product) {
-        var num = waNumber();
-        if (!num) return "";
-        var msg = "أهلاً BECKHAM STORE، عاوز أطلب: " + product.name +
-          " — السعر: " + fmtPrice(product.price) + " ج.م. لسه متوفر؟";
-        return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
-      }
 
       function generalWaLink() {
         var num = waNumber();
@@ -1454,8 +1423,6 @@
         }
       }
 
-      var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
-
       /* ---------- Product gallery: auto-rotation + manual navigation ---------- */
       var AUTOPLAY_MS = 3000;
       var galleryCtrls = [];
@@ -1738,10 +1705,8 @@
             });
             gallery += "</div>";
           }
-          var waMini = '<button type="button" class="wa-mini order-btn" data-id="' + p.id +
-            '" aria-label="اطلب ' + esc(p.name) + ' واتساب" title="اطلب واتساب">' + WA_ICON + "</button>";
           html += '<article class="card">' +
-            '<div class="thumb">' + thumb + discount + waMini + "</div>" + gallery +
+            '<div class="thumb">' + thumb + discount + "</div>" + gallery +
             '<div class="body">' +
               '<span class="cat">' + esc(CATEGORIES[p.category] || "إكسسوارات") + "</span>" +
               "<h3>" + esc(p.name) + "</h3>" +
@@ -1753,24 +1718,11 @@
               '<button type="button" class="btn btn-accent btn-add-cart add-cart-btn" data-id="' + p.id + '" aria-label="أضف ' + esc(p.name) + ' للسلة">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>' +
                 "أضف للسلة</button>" +
-              '<button type="button" class="btn btn-wa order-btn" data-id="' + p.id + '">اطلب واتساب</button>' +
               reviewsHtml(p, idx) +
             "</div></article>";
         });
         grid.innerHTML = html;
 
-        var btns = grid.querySelectorAll(".order-btn");
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].addEventListener("click", function () {
-            var id = this.getAttribute("data-id");
-            var prod = null;
-            state.products.forEach(function (p) { if (String(p.id) === String(id)) prod = p; });
-            if (!prod) return;
-            var link = orderLink(prod);
-            if (!link) { needNumber(); return; }
-            window.open(link, "_blank", "noopener");
-          });
-        }
 
         var addBtns = grid.querySelectorAll(".add-cart-btn");
         for (var a = 0; a < addBtns.length; a++) {
@@ -2251,20 +2203,6 @@
         return digits;
       }
 
-      function orderWaLink(order) {
-        var lines = ["طلب جديد من موقع BECKHAM STORE", "", "المنتجات:"];
-        order.items.forEach(function (item) {
-          lines.push("- " + item.name + " × " + item.qty + " = " + fmtPrice(item.price * item.qty) + " جنيه");
-        });
-        lines.push("");
-        lines.push("الإجمالي: " + fmtPrice(order.total) + " جنيه (من غير الشحن)");
-        lines.push("الاسم: " + order.customer_name);
-        lines.push("رقم الموبايل: " + order.phone);
-        lines.push("العنوان: " + order.address);
-        if (order.note) lines.push("ملاحظات: " + order.note);
-        lines.push("الشحن حسب المكان داخل العجمي، والتوصيل من 2 إلى 4 أيام.");
-        return "https://wa.me/201220763632?text=" + encodeURIComponent(lines.join("\n"));
-      }
 
       function setCheckoutStatus(msg, kind) {
         var el = $("checkoutStatus");
@@ -2317,7 +2255,6 @@
           var phone = normalizePhone($("coPhone").value);
           var address = $("coAddress").value.trim();
           var note = $("coNote").value.trim();
-          $("checkoutWaFallback").hidden = true;
           if (!name) {
             setCheckoutStatus("اكتب اسمك عشان نعرف الطلب باسم مين.", "error");
             $("coName").focus();
@@ -2344,8 +2281,6 @@
             total: cartTotal(),
             note: note
           };
-          var waLink = orderWaLink(order);
-
           checkoutSending = true;
           var submitBtn = $("checkoutSubmit");
           submitBtn.disabled = true;
@@ -2364,7 +2299,30 @@
             })
             .then(function (res) {
               if (!res.ok) throw new Error("order insert failed");
-              $("checkoutWaSuccess").href = waLink;
+              /* Push notification to the store owner (fire-and-forget:
+                 a failure here must never affect the checkout success). */
+              try {
+                /* Generic alert only: no customer personal data leaves
+                   the private orders system. */
+                var lines = [
+                  "طلب جديد وصل على موقع BECKHAM STORE.",
+                  "افتح صفحة الطلبات عشان تشوف التفاصيل."
+                ];
+                /* Header values must be ASCII, so the Arabic title is
+                   sent RFC 2047 encoded, which ntfy decodes. */
+                var title = "طلب جديد BECKHAM STORE";
+                var encodedTitle = "=?UTF-8?B?" +
+                  btoa(unescape(encodeURIComponent(title))) + "?=";
+                fetch("https://ntfy.sh/beckham-orders-457fe03049620c92", {
+                  method: "POST",
+                  headers: {
+                    "Title": encodedTitle,
+                    "Priority": "high",
+                    "Tags": "shopping_cart"
+                  },
+                  body: lines.join("\n")
+                }).catch(function () {});
+              } catch (e) {}
               cart = [];
               saveCart();
               cartSuccessShown = true;
@@ -2373,10 +2331,7 @@
               toast("تم استلام طلبك بنجاح");
             })
             .catch(function () {
-              setCheckoutStatus("معلش، الطلب ما اتأكدش دلوقتي. جرّب تاني، أو ابعته واتساب على طول من الزرار اللي تحت.", "error");
-              var fallback = $("checkoutWaFallback");
-              fallback.href = waLink;
-              fallback.hidden = false;
+              setCheckoutStatus("معلش، الطلب ما اتأكدش دلوقتي. جرّب تاني بعد شوية، وسلتك وبياناتك زي ما هما.", "error");
             })
             .then(function () {
               checkoutSending = false;
