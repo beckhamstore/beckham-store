@@ -227,14 +227,28 @@
       .search input { border: 0; background: transparent; outline: none; width: 100%; min-height: auto; }
       .search svg { width: 18px; height: 18px; stroke: var(--muted); flex: none; }
 
-      /* ---------- Products ---------- */
+      /* ---------- Products (compact grid: 2 per row on phones) ---------- */
       .grid {
-        display: grid; gap: 18px;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (min-width: 720px) {
+        .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      }
+      @media (min-width: 1024px) {
+        .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+      }
+      @media (max-width: 640px) {
+        #products .wrap { padding-inline: 12px; }
+      }
+      @media (max-width: 380px) {
+        #products .wrap { padding-inline: 10px; }
+        .grid { gap: 9px; }
       }
       .card {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
         overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow);
+        min-width: 0;
       }
       .card .thumb {
         aspect-ratio: 4 / 3; background: var(--surface-2);
@@ -253,7 +267,7 @@
         background: rgba(12, 10, 6, 0.62); display: grid; place-items: center;
       }
       .card .thumb .zoom-hint svg { width: 18px; height: 18px; stroke: #fff; opacity: 1; }
-      .gallery-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px 10px 0; }
+      .gallery-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 7px 10px 0; }
       .gallery-thumbs button {
         border: 2px solid transparent; border-radius: 10px; padding: 0; overflow: hidden;
         background: var(--surface-2); cursor: pointer; aspect-ratio: 4 / 3; min-height: 0;
@@ -313,15 +327,45 @@
       .wa-mini:hover { background: var(--wa-dark); }
       .wa-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .card .thumb .wa-mini svg { width: 24px; height: 24px; fill: #fff; stroke: none; opacity: 1; }
-      .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-      .card .cat { font-size: 12.5px; font-weight: 800; color: var(--accent); }
-      .card h3 { margin: 0; font-size: 17.5px; font-weight: 800; line-height: 1.5; }
-      .card .desc { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
-      .price-row { display: flex; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 8px; }
-      .price { font-size: 21px; font-weight: 900; }
-      .price small { font-size: 13px; font-weight: 700; color: var(--muted); }
-      .old-price { color: var(--muted); text-decoration: line-through; font-weight: 700; font-size: 15px; }
-      .card .btn-wa { margin-top: 10px; width: 100%; }
+      .card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+      .card .cat { font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.4; }
+      .card h3 {
+        margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.45;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+        overflow: hidden;
+      }
+      .card .desc {
+        margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.6;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+        overflow: hidden;
+      }
+      .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+      .price { font-size: 19px; font-weight: 900; line-height: 1.3; }
+      .price small { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+      .old-price { color: var(--muted); text-decoration: line-through; font-weight: 700; font-size: 14px; }
+      .card .btn-wa { margin-top: 8px; width: 100%; padding: 8px 10px; font-size: 14.5px; min-height: 42px; }
+      @media (max-width: 719px) {
+        /* The thumbnail strip would eat too much of a half-width card;
+           arrows, dots, swipe and tap-to-zoom still cover navigation.
+           The thumbs stay in the DOM, so the lightbox still reads them. */
+        .gallery-thumbs { display: none; }
+        .card .body { padding: 9px 10px 11px; }
+        .card h3 { font-size: 14.5px; }
+        .card .desc { font-size: 12.5px; }
+        .price { font-size: 17.5px; }
+        .card-nav { width: 30px; height: 30px; min-height: 30px; }
+        .card .thumb .card-nav svg { width: 16px; height: 16px; }
+        .card-prev { inset-inline-start: 5px; }
+        .card-next { inset-inline-end: 5px; }
+        .zoom-hint { display: none; }
+        .wa-mini { width: 36px; height: 36px; min-height: 36px; bottom: 8px; inset-inline-end: 8px; }
+        .card .thumb .wa-mini svg { width: 20px; height: 20px; }
+        .badge { top: 8px; inset-inline-start: 8px; font-size: 12px; padding: 2px 8px; }
+        .gallery-dots { bottom: 8px; gap: 0; padding: 2px 4px; }
+        .gallery-dot { width: 15px; height: 18px; min-height: 18px; }
+        .gallery-dot::after { width: 6px; height: 6px; }
+        .gallery-dot.active::after { width: 13px; }
+      }
       .empty {
         border: 1.5px dashed var(--line); border-radius: 16px; padding: 38px 22px;
         text-align: center; color: var(--muted); font-weight: 700; background: var(--surface);
@@ -329,55 +373,72 @@
       .empty strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
       .empty .btn { margin-top: 14px; }
 
-      /* ---------- Reviews ---------- */
+      /* ---------- Reviews (compact, collapsible inside the card) ---------- */
       .reviews {
-        border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px;
-        display: flex; flex-direction: column; gap: 10px;
+        border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px;
+        display: flex; flex-direction: column; gap: 7px;
       }
-      .rev-title { margin: 0; font-size: 15.5px; font-weight: 900; }
+      .rev-toggle {
+        width: 100%; min-height: 40px; padding: 7px 11px; cursor: pointer;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface-2); color: var(--ink);
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-weight: 900; font-size: 13.5px; text-align: start;
+      }
+      .rev-toggle:hover { border-color: var(--accent-bg); }
+      .rev-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .rev-chevron { flex: none; display: grid; place-items: center; transition: transform .25s ease; }
+      .rev-chevron svg { width: 17px; height: 17px; stroke: var(--muted); }
+      .reviews.open .rev-chevron { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) {
+        .rev-chevron { transition: none; }
+      }
+      .rev-body { display: flex; flex-direction: column; gap: 10px; }
+      .rev-title { margin: 0; font-size: 13.5px; font-weight: 900; }
       .rev-summary {
-        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-        color: var(--muted); font-weight: 700; font-size: 13.5px; min-height: 24px;
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        color: var(--muted); font-weight: 700; font-size: 12.5px; line-height: 1.5;
       }
-      .rev-stars-display { display: inline-flex; gap: 2px; direction: ltr; }
+      .rev-summary:empty { display: none; }
+      .rev-stars-display { display: inline-flex; gap: 1px; direction: ltr; }
       .rev-stars-display svg {
-        width: 17px; height: 17px; fill: none; stroke: var(--muted); stroke-width: 1.8;
+        width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.8;
       }
       .rev-stars-display svg.on { fill: var(--accent-bg); stroke: var(--accent); }
-      .rev-form { display: flex; flex-direction: column; gap: 9px; }
-      .rev-label { font-weight: 800; font-size: 13.5px; }
-      .rev-star-row { display: flex; gap: 4px; direction: ltr; justify-content: flex-end; }
+      .rev-form { display: flex; flex-direction: column; gap: 8px; }
+      .rev-label { font-weight: 800; font-size: 13px; }
+      .rev-star-row { display: flex; gap: 4px; direction: ltr; }
       .rev-star {
-        width: 42px; height: 42px; min-height: 42px; padding: 6px; cursor: pointer;
-        border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px;
+        flex: 1 1 0; min-width: 0; height: 38px; min-height: 38px; padding: 5px; cursor: pointer;
+        border: 1px solid var(--line); background: var(--surface-2); border-radius: 9px;
         display: grid; place-items: center;
       }
-      .rev-star svg { width: 24px; height: 24px; fill: none; stroke: var(--muted); stroke-width: 1.8; }
+      .rev-star svg { width: 21px; height: 21px; fill: none; stroke: var(--muted); stroke-width: 1.8; }
       .rev-star.on { border-color: var(--accent-bg); }
       .rev-star.on svg { fill: var(--accent-bg); stroke: var(--accent); }
       .rev-star:hover { border-color: var(--accent-bg); }
       .rev-star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .rev-input, .rev-textarea {
         width: 100%; border: 1px solid var(--line); background: var(--bg);
-        border-radius: 10px; padding: 10px 12px; font-weight: 600;
+        border-radius: 10px; padding: 8px 10px; font-weight: 600; font-size: 13.5px;
       }
-      .rev-textarea { resize: vertical; min-height: 76px; }
+      .rev-textarea { resize: vertical; min-height: 64px; }
       .rev-input:focus, .rev-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-      .rev-submit { width: 100%; }
+      .rev-submit { width: 100%; padding: 8px 10px; font-size: 14px; min-height: 42px; }
       .rev-submit[disabled] { opacity: .6; cursor: wait; }
       .rev-status { font-size: 13.5px; font-weight: 800; }
       .rev-status:empty { display: none; }
       .rev-status.error { color: var(--danger); }
       .rev-status.success { color: var(--wa); }
       .rev-list { display: flex; flex-direction: column; }
-      .rev-item { padding: 10px 0 4px; border-top: 1px solid var(--line); }
-      .rev-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .rev-item-name { font-weight: 800; font-size: 14.5px; overflow-wrap: anywhere; }
-      .rev-item-date { color: var(--muted); font-size: 12.5px; font-weight: 700; margin-inline-start: auto; }
-      .rev-item-text { margin: 2px 0 6px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+      .rev-item { padding: 9px 0 3px; border-top: 1px solid var(--line); }
+      .rev-item-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .rev-item-name { font-weight: 800; font-size: 13.5px; overflow-wrap: anywhere; }
+      .rev-item-date { color: var(--muted); font-size: 11.5px; font-weight: 700; }
+      .rev-item-text { margin: 2px 0 6px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
       .rev-empty, .rev-error {
-        color: var(--muted); font-weight: 700; font-size: 14px;
-        padding: 10px 0 2px; border-top: 1px solid var(--line);
+        color: var(--muted); font-weight: 700; font-size: 13px;
+        padding: 9px 0 2px; border-top: 1px solid var(--line);
       }
       .rev-error .btn { margin-top: 8px; }
 
@@ -931,8 +992,14 @@
             '" aria-label="تقييم ' + i + ' من 5">' + starSvg(i <= st.selected) + "</button>";
         }
         return '<section class="reviews" data-slug="' + esc(slug) + '" aria-label="تقييمات وآراء ' + esc(p.name) + '">' +
-          '<h4 class="rev-title">التقييمات والآراء</h4>' +
+          '<button type="button" class="rev-toggle" aria-expanded="false" aria-controls="rev-body-' + idx + '">' +
+            '<span class="rev-title">التقييمات والآراء</span>' +
+            '<span class="rev-chevron" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+            "</span>" +
+          "</button>" +
           '<div class="rev-summary" aria-live="polite"></div>' +
+          '<div class="rev-body" id="rev-body-' + idx + '" hidden>' +
           '<form class="rev-form" novalidate>' +
             '<span class="rev-label" id="rev-stars-label-' + idx + '">قيّم المنتج</span>' +
             '<div class="rev-star-row" role="group" aria-labelledby="rev-stars-label-' + idx + '">' + stars + "</div>" +
@@ -946,6 +1013,7 @@
             '<div class="rev-status" aria-live="polite"></div>' +
           "</form>" +
           '<div class="rev-list"></div>' +
+          "</div>" +
         "</section>";
       }
 
@@ -967,8 +1035,8 @@
             return;
           }
           if (!st.items.length) {
-            summary.innerHTML = "";
-            list.innerHTML = '<div class="rev-empty">لسه مفيش تقييمات — كن أول من يقيّم</div>';
+            summary.textContent = "لسه مفيش تقييمات — كن أول من يقيّم";
+            list.innerHTML = "";
             return;
           }
           var total = 0;
@@ -1041,6 +1109,17 @@
         Array.prototype.forEach.call(sections, function (section) {
           var slug = section.getAttribute("data-slug");
           var st = getReviewState(slug);
+
+          var toggle = section.querySelector(".rev-toggle");
+          var revBody = section.querySelector(".rev-body");
+          if (toggle && revBody) {
+            toggle.addEventListener("click", function () {
+              var open = revBody.hidden;
+              revBody.hidden = !open;
+              section.classList.toggle("open", open);
+              toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+          }
 
           Array.prototype.forEach.call(section.querySelectorAll(".rev-star"), function (btn) {
             btn.addEventListener("click", function () {
