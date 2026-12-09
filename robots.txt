@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://beckhamstore.github.io/beckham-store/sitemap.xml
