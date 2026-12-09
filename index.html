@@ -261,8 +261,46 @@
       .gallery-thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .gallery-thumbs button[aria-pressed="true"] { border-color: var(--accent-bg); }
       .gallery-thumbs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      /* Auto-rotating product gallery: images are stacked and cross-fade. */
+      .thumb-zoom { position: relative; }
+      .card .thumb img.gallery-main {
+        position: absolute; inset: 0; opacity: 0; pointer-events: none;
+        transition: opacity .55s ease;
+      }
+      .card .thumb img.gallery-main.active { opacity: 1; z-index: 1; }
+      .card-nav {
+        position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+        width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.35); cursor: pointer;
+        background: rgba(12, 10, 6, 0.55); color: #fff;
+        display: grid; place-items: center;
+      }
+      .card-nav:hover { background: rgba(12, 10, 6, 0.78); }
+      .card-nav:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 2px; }
+      .card .thumb .card-nav svg { width: 20px; height: 20px; stroke: #fff; opacity: 1; }
+      .card-prev { inset-inline-start: 8px; }
+      .card-next { inset-inline-end: 8px; }
+      .gallery-dots {
+        position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 3;
+        display: flex; gap: 2px; padding: 3px 5px; border-radius: 999px;
+        background: rgba(12, 10, 6, 0.5);
+      }
+      .gallery-dot {
+        width: 20px; height: 20px; min-height: 20px; padding: 0; border: 0;
+        background: transparent; cursor: pointer; display: grid; place-items: center;
+      }
+      .gallery-dot::after {
+        content: ""; width: 7px; height: 7px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+        transition: width .3s ease, background-color .3s ease;
+      }
+      .gallery-dot.active::after { width: 18px; background: var(--accent-bg); }
+      .gallery-dot:focus-visible { outline: 2px solid var(--accent-bg); outline-offset: 1px; border-radius: 999px; }
+      @media (prefers-reduced-motion: reduce) {
+        .card .thumb img.gallery-main, .gallery-dot::after { transition: none; }
+      }
       .badge {
-        position: absolute; top: 10px; inset-inline-start: 10px;
+        position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2;
         background: var(--danger); color: var(--badge-ink); font-weight: 800; font-size: 13px;
         padding: 3px 10px; border-radius: 999px;
       }
@@ -1100,7 +1138,231 @@
 
       var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>';
 
+      /* ---------- Product gallery: auto-rotation + manual navigation ---------- */
+      var AUTOPLAY_MS = 3000;
+      var galleryCtrls = [];
+      var galleryObserver = null;
+
+      function cardImageCount(card) {
+        return card.querySelectorAll(".gallery-main").length;
+      }
+
+      function currentCardIndex(card) {
+        var active = card.querySelector(".gallery-main.active");
+        return active ? Number(active.getAttribute("data-index")) || 0 : 0;
+      }
+
+      /* Show one image of a card and sync thumbs, dots and the zoom label. */
+      function showCardImage(card, index) {
+        var mains = card.querySelectorAll(".gallery-main");
+        if (!mains.length) return 0;
+        var idx = ((index % mains.length) + mains.length) % mains.length;
+        for (var i = 0; i < mains.length; i++) {
+          var on = i === idx;
+          mains[i].classList.toggle("active", on);
+          mains[i].alt = on ? (mains[i].getAttribute("data-alt") || "") : "";
+          if (on) mains[i].removeAttribute("aria-hidden");
+          else mains[i].setAttribute("aria-hidden", "true");
+        }
+        var thumbs = card.querySelectorAll(".gallery-thumb");
+        for (var t = 0; t < thumbs.length; t++) {
+          thumbs[t].setAttribute("aria-pressed", t === idx ? "true" : "false");
+        }
+        var dots = card.querySelectorAll(".gallery-dot");
+        for (var d = 0; d < dots.length; d++) {
+          dots[d].classList.toggle("active", d === idx);
+          if (d === idx) dots[d].setAttribute("aria-current", "true");
+          else dots[d].removeAttribute("aria-current");
+        }
+        var zoomBtn = card.querySelector(".thumb-zoom");
+        if (zoomBtn) {
+          zoomBtn.setAttribute("aria-label", "تكبير صورة: " + (mains[idx].getAttribute("data-alt") || ""));
+        }
+        return idx;
+      }
+
+      function ctrlFor(card) {
+        for (var i = 0; i < galleryCtrls.length; i++) {
+          if (galleryCtrls[i].card === card) return galleryCtrls[i];
+        }
+        return null;
+      }
+
+      function autoplayBlocked(ctrl) {
+        return !ctrl.card.isConnected || ctrl.hover || ctrl.focus || ctrl.touch ||
+          !ctrl.visible || document.hidden ||
+          (typeof lb !== "undefined" && lb && lb.open);
+      }
+
+      function scheduleAutoplay(ctrl, delay) {
+        if (ctrl.timer) clearTimeout(ctrl.timer);
+        ctrl.timer = null;
+        if (ctrl.reduced) return;
+        ctrl.timer = setTimeout(function () {
+          ctrl.timer = null;
+          if (autoplayBlocked(ctrl)) {
+            /* Paused (hover/touch/lightbox/off-screen): check again shortly;
+               the resume events below also reschedule sooner. */
+            if (ctrl.card.isConnected) scheduleAutoplay(ctrl, 900);
+            return;
+          }
+          showCardImage(ctrl.card, currentCardIndex(ctrl.card) + 1);
+          scheduleAutoplay(ctrl, AUTOPLAY_MS);
+        }, delay);
+      }
+
+      /* After the visitor flips manually, give them a few seconds before
+         auto-rotation resumes. */
+      function pauseAutoplayAfterManual(card) {
+        var ctrl = ctrlFor(card);
+        if (ctrl) scheduleAutoplay(ctrl, 6000);
+      }
+
+      function stopGalleryAutoplay() {
+        galleryCtrls.forEach(function (ctrl) {
+          if (ctrl.timer) clearTimeout(ctrl.timer);
+        });
+        galleryCtrls = [];
+        if (galleryObserver) { galleryObserver.disconnect(); galleryObserver = null; }
+      }
+
+      function pauseAllAutoplay() {
+        galleryCtrls.forEach(function (ctrl) {
+          if (ctrl.timer) clearTimeout(ctrl.timer);
+          ctrl.timer = null;
+        });
+      }
+
+      function resumeAllAutoplay() {
+        galleryCtrls.forEach(function (ctrl, i) {
+          scheduleAutoplay(ctrl, AUTOPLAY_MS + i * 400);
+        });
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) pauseAllAutoplay();
+        else resumeAllAutoplay();
+      });
+
+      /* Wire arrows, dots, swipe and auto-rotation for every rendered card.
+         Runs on each render, so future products get it automatically. */
+      function initCardGalleries() {
+        var reduced = !!(window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        var cards = $("grid").querySelectorAll(".card");
+
+        if ("IntersectionObserver" in window) {
+          galleryObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              var ctrl = ctrlFor(entry.target);
+              if (!ctrl) return;
+              ctrl.visible = entry.isIntersecting;
+              if (entry.isIntersecting) scheduleAutoplay(ctrl, AUTOPLAY_MS);
+              else if (ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = null; }
+            });
+          }, { threshold: 0.2 });
+        }
+
+        Array.prototype.forEach.call(cards, function (card, cardIdx) {
+          var count = cardImageCount(card);
+          if (count < 2) return;
+          var thumbEl = card.querySelector(".thumb");
+          var ctrl = {
+            card: card, timer: null, hover: false, focus: false,
+            touch: false, visible: !galleryObserver, reduced: reduced,
+            suppressZoomUntil: 0
+          };
+          galleryCtrls.push(ctrl);
+          if (galleryObserver) galleryObserver.observe(card);
+
+          var prev = card.querySelector(".card-prev");
+          var next = card.querySelector(".card-next");
+          if (prev) prev.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            showCardImage(card, currentCardIndex(card) - 1);
+            pauseAutoplayAfterManual(card);
+          });
+          if (next) next.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            showCardImage(card, currentCardIndex(card) + 1);
+            pauseAutoplayAfterManual(card);
+          });
+          Array.prototype.forEach.call(card.querySelectorAll(".gallery-dot"), function (dot) {
+            dot.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              showCardImage(card, Number(dot.getAttribute("data-index")) || 0);
+              pauseAutoplayAfterManual(card);
+            });
+          });
+
+          /* Pause while the visitor hovers, keyboard-focuses or touches
+             the image (or its thumbnail strip). */
+          var pauseZones = [thumbEl, card.querySelector(".gallery-thumbs")];
+          pauseZones.forEach(function (zone) {
+            if (!zone) return;
+            zone.addEventListener("mouseenter", function () {
+              ctrl.hover = true;
+              if (ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = null; }
+            });
+            zone.addEventListener("mouseleave", function () {
+              ctrl.hover = false;
+              scheduleAutoplay(ctrl, AUTOPLAY_MS);
+            });
+            zone.addEventListener("focusin", function (ev) {
+              /* Mouse/touch focus (e.g. focus returning after the lightbox
+                 closes) must not hold rotation paused indefinitely. */
+              ctrl.focus = !!(ev.target.matches && ev.target.matches(":focus-visible"));
+              if (ctrl.focus && ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = null; }
+            });
+            zone.addEventListener("focusout", function () {
+              ctrl.focus = false;
+              scheduleAutoplay(ctrl, AUTOPLAY_MS);
+            });
+          });
+          if (thumbEl) {
+
+            /* Swipe to flip (RTL: swipe right = next, like the lightbox);
+               a swipe must not also open the enlarged viewer. */
+            var touchX = null, touchY = null;
+            thumbEl.addEventListener("touchstart", function (ev) {
+              ctrl.touch = true;
+              if (ctrl.timer) { clearTimeout(ctrl.timer); ctrl.timer = null; }
+              var t = ev.changedTouches[0];
+              touchX = t.clientX;
+              touchY = t.clientY;
+            }, { passive: true });
+            thumbEl.addEventListener("touchend", function (ev) {
+              ctrl.touch = false;
+              if (touchX !== null) {
+                var t = ev.changedTouches[0];
+                var dx = t.clientX - touchX;
+                var dy = t.clientY - touchY;
+                touchX = null;
+                touchY = null;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                  ctrl.suppressZoomUntil = Date.now() + 450;
+                  showCardImage(card, currentCardIndex(card) + (dx > 0 ? 1 : -1));
+                  pauseAutoplayAfterManual(card);
+                  return;
+                }
+              }
+              scheduleAutoplay(ctrl, 5000);
+            }, { passive: true });
+            thumbEl.addEventListener("touchcancel", function () {
+              ctrl.touch = false;
+              touchX = null;
+              touchY = null;
+              scheduleAutoplay(ctrl, AUTOPLAY_MS);
+            }, { passive: true });
+          }
+
+          /* Stagger the first flip so products don't all change at once. */
+          scheduleAutoplay(ctrl, AUTOPLAY_MS + cardIdx * 650);
+        });
+      }
+
       function renderProducts() {
+        stopGalleryAutoplay();
         renderChips();
         var list = visibleProducts();
         var grid = $("grid");
@@ -1113,14 +1375,39 @@
           }
           var images = (p.images && p.images.length) ? p.images
             : (p.img ? [{ src: p.img, alt: p.name }] : []);
-          var thumb = images.length
-            ? '<button type="button" class="thumb-zoom" aria-label="تكبير صورة: ' + esc(images[0].alt || p.name) + '">' +
-                '<img class="gallery-main" src="' + esc(images[0].src) + '" alt="' + esc(images[0].alt || p.name) + '" loading="lazy" />' +
+          var thumb = "";
+          if (images.length) {
+            var mainImgs = "";
+            images.forEach(function (im, imIdx) {
+              mainImgs += '<img class="gallery-main' + (imIdx === 0 ? " active" : "") +
+                '" data-index="' + imIdx + '" data-alt="' + esc(im.alt || p.name) +
+                '" src="' + esc(im.src) + '" alt="' + (imIdx === 0 ? esc(im.alt || p.name) : "") +
+                '"' + (imIdx === 0 ? "" : ' aria-hidden="true"') + ' loading="lazy" draggable="false" />';
+            });
+            thumb = '<button type="button" class="thumb-zoom" aria-label="تكبير صورة: ' + esc(images[0].alt || p.name) + '">' +
+                mainImgs +
               "</button>" +
               '<span class="zoom-hint" aria-hidden="true">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>' +
-              "</span>"
-            : (CAT_ICONS[p.category] || CAT_ICONS.accessories);
+              "</span>";
+            if (images.length > 1) {
+              var dots = "";
+              images.forEach(function (im, imIdx) {
+                dots += '<button type="button" class="gallery-dot' + (imIdx === 0 ? " active" : "") +
+                  '" data-index="' + imIdx + '" aria-label="عرض الصورة ' + (imIdx + 1) + " من " + images.length +
+                  " لـ" + esc(p.name) + '"' + (imIdx === 0 ? ' aria-current="true"' : "") + "></button>";
+              });
+              thumb += '<button type="button" class="card-nav card-prev" aria-label="الصورة السابقة لـ' + esc(p.name) + '">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+                "</button>" +
+                '<button type="button" class="card-nav card-next" aria-label="الصورة التالية لـ' + esc(p.name) + '">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>' +
+                "</button>" +
+                '<div class="gallery-dots" role="group" aria-label="مؤشرات صور ' + esc(p.name) + '">' + dots + "</div>";
+            }
+          } else {
+            thumb = CAT_ICONS[p.category] || CAT_ICONS.accessories;
+          }
           var gallery = "";
           if (images.length > 1) {
             gallery = '<div class="gallery-thumbs" role="group" aria-label="صور ' + esc(p.name) + '">';
@@ -1168,20 +1455,12 @@
           thumbs[j].addEventListener("click", function () {
             var card = this.closest(".card");
             if (!card) return;
-            var main = card.querySelector(".gallery-main");
-            if (main) {
-              main.src = this.getAttribute("data-src");
-              main.alt = this.getAttribute("data-alt") || "";
-            }
-            var zoomBtn = card.querySelector(".thumb-zoom");
-            if (zoomBtn) zoomBtn.setAttribute("aria-label", "تكبير صورة: " + (this.getAttribute("data-alt") || ""));
-            var siblings = card.querySelectorAll(".gallery-thumb");
-            for (var k = 0; k < siblings.length; k++) {
-              siblings[k].setAttribute("aria-pressed", siblings[k] === this ? "true" : "false");
-            }
+            showCardImage(card, Number(this.getAttribute("data-index")) || 0);
+            pauseAutoplayAfterManual(card);
           });
         }
 
+        initCardGalleries();
         initReviews();
 
         var empty = $("emptyState");
@@ -1359,16 +1638,8 @@
 
       function lbSyncCard() {
         if (!lb.card || !lb.card.isConnected) return;
-        var im = lb.images[lb.index];
-        if (!im) return;
-        var main = lb.card.querySelector(".gallery-main");
-        if (main) { main.src = im.src; main.alt = im.alt || lb.name; }
-        var zoomBtn = lb.card.querySelector(".thumb-zoom");
-        if (zoomBtn) zoomBtn.setAttribute("aria-label", "تكبير صورة: " + (im.alt || lb.name));
-        var thumbs = lb.card.querySelectorAll(".gallery-thumb");
-        for (var i = 0; i < thumbs.length; i++) {
-          thumbs[i].setAttribute("aria-pressed", i === lb.index ? "true" : "false");
-        }
+        if (!lb.images[lb.index]) return;
+        showCardImage(lb.card, lb.index);
       }
 
       function lbGo(delta) {
@@ -1386,6 +1657,7 @@
         lb.card = card || null;
         lb.lastFocus = trigger || null;
         lb.open = true;
+        pauseAllAutoplay();
         lbRender();
         $("lightbox").hidden = false;
         document.body.classList.add("lb-open");
@@ -1403,6 +1675,7 @@
         if (!lb.open) return;
         lb.open = false;
         lbSyncCard();
+        resumeAllAutoplay();
         $("lightbox").hidden = true;
         document.body.classList.remove("lb-open");
         if (lb.lastFocus && lb.lastFocus.isConnected) lb.lastFocus.focus({ preventScroll: true });
@@ -1425,6 +1698,8 @@
           if (!zoomBtn) return;
           var card = zoomBtn.closest(".card");
           if (!card) return;
+          var ctrl = ctrlFor(card);
+          if (ctrl && Date.now() < ctrl.suppressZoomUntil) return;
           var thumbs = card.querySelectorAll(".gallery-thumb");
           var images = [];
           var index = 0;
