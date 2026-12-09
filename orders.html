@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>طلبات BECKHAM STORE</title>
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#0b0b0f;color:#f5eeda}
+header{position:sticky;top:0;background:#111118;border-bottom:2px solid #d4af37;padding:14px 16px;display:flex;align-items:center;gap:10px;z-index:5}
+header h1{font-size:19px;margin:0;color:#d4af37;flex:1}
+button{background:#d4af37;color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:#1d1d27;color:#f5eeda;border:1px solid #d4af37}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:#15151f;border:1px solid #2b2b3a;border-radius:16px;padding:16px;margin-bottom:14px}
+.card.new{border-color:#d4af37;box-shadow:0 0 0 1px #d4af37}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#333;color:#fff}
+.badge.new,.badge.notified{background:#d4af37;color:#111}.badge.done{background:#1e7d32}.badge.cancelled{background:#8e2424}.badge.seen{background:#444}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.muted{color:#b9b3a4;font-size:14px}.total{font-size:19px;font-weight:800;color:#d4af37}
+ul{margin:8px 0;padding-inline-start:20px}li{margin:3px 0}
+a{color:#7dd87d;font-weight:700;text-decoration:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #d4af37;background:#111118;color:#fff;font-size:20px;text-align:center;letter-spacing:4px}
+#login{max-width:380px;margin:60px auto;text-align:center}
+.err{color:#ff8a8a;min-height:22px}
+</style>
+</head>
+<body>
+<header><h1>🧾 طلبات BECKHAM STORE</h1><button class="ghost" id="refresh" style="display:none">تحديث</button></header>
+<main>
+<div id="login">
+  <h2>دخول صاحب المتجر</h2>
+  <p class="muted">اكتب الكود السري بتاعك عشان تشوف الطلبات</p>
+  <input id="code" inputmode="numeric" autocomplete="off" placeholder="الكود">
+  <p class="err" id="err"></p>
+  <button id="enter" style="width:100%">دخول</button>
+</div>
+<div id="orders" style="display:none"></div>
+</main>
+<script>
+const SB='https://uhrjpehawouhmstvpque.supabase.co';
+const KEY='sb_publishable_i-CbHOiVVAB0AhNnCadCAg_rE-1vfHo';
+let code=localStorage.getItem('beckham_orders_code')||'';
+const $=id=>document.getElementById(id);
+async function rpc(fn,body){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+const statusAr={new:'جديد',notified:'جديد',seen:'اتشاف',done:'اتنفذ ✅',cancelled:'ملغي'};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function load(){
+  const list=await rpc('list_orders',{p_code:code});
+  if(!Array.isArray(list)||(!list.length&&code!==localStorage.getItem('beckham_orders_code')))throw 0;
+  localStorage.setItem('beckham_orders_code',code);
+  $('login').style.display='none';$('orders').style.display='block';$('refresh').style.display='block';
+  if(!list.length){$('orders').innerHTML='<div class="card">لسه مفيش طلبات.</div>';return}
+  $('orders').innerHTML=list.map(o=>{
+    const items=(o.items||[]).map(i=>`<li>${esc(i.name)} ×${i.qty} — ${i.price*i.qty} جنيه</li>`).join('');
+    const when=new Date(o.created_at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'});
+    return `<div class="card ${o.status==='new'||o.status==='notified'?'new':''}">
+      <div class="row"><b>طلب #${o.id}</b><span class="badge ${esc(o.status)}">${statusAr[o.status]||esc(o.status)}</span></div>
+      <p class="muted">${when}</p>
+      <p>👤 ${esc(o.customer_name)}<br>📱 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a target="_blank" href="https://wa.me/2${esc(o.phone)}">واتساب</a><br>📍 ${esc(o.address)}${o.note?`<br>📝 ${esc(o.note)}`:''}</p>
+      <ul>${items}</ul>
+      <div class="row"><span>الإجمالي (من غير الشحن)</span><span class="total">${o.total} جنيه</span></div>
+      <div class="actions">
+        <button onclick="setStatus(${o.id},'done')">اتنفذ ✅</button>
+        <button class="ghost" onclick="setStatus(${o.id},'seen')">اتشاف</button>
+        <button class="ghost" onclick="setStatus(${o.id},'cancelled')">إلغاء</button>
+      </div></div>`;
+  }).join('');
+}
+async function setStatus(id,st){await rpc('set_order_status',{p_code:code,p_id:id,p_status:st});load()}
+$('enter').onclick=async()=>{
+  code=$('code').value.trim();$('err').textContent='';
+  try{const list=await rpc('list_orders',{p_code:code});
+    if(!list.length){$('err').textContent='الكود غلط أو لسه مفيش طلبات';return}
+    load();
+  }catch(e){$('err').textContent='حصلت مشكلة، جرّب تاني'}
+};
+$('refresh').onclick=load;
+if(code)load().catch(()=>{});
+setInterval(()=>{if($('orders').style.display!=='none')load().catch(()=>{})},60000);
+</script>
+</body>
+</html>
