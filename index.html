@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <link rel="manifest" href="/beckham-store/manifest.json" />
-    <meta name="theme-color" content="#0b1220" />
+    <meta name="theme-color" id="themeColor" content="#f6f5f2" />
     <link rel="apple-touch-icon" href="/beckham-store/icon-192.png" />
     <script>
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('/beckham-store/sw.js');
@@ -23,8 +23,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script>
+      /* Apply the visitor's saved theme (or their system preference) before first paint. */
+      (function () {
+        var theme = "light";
+        try {
+          var saved = localStorage.getItem("beckham-theme");
+          if (saved === "light" || saved === "dark") {
+            theme = saved;
+          } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            theme = "dark";
+          }
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.getElementById("themeColor");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#121009" : "#f6f5f2");
+      })();
+    </script>
     <style>
       :root {
+        color-scheme: light;
         --bg: #f6f5f2;
         --surface: #ffffff;
         --surface-2: #efede8;
@@ -37,11 +55,38 @@
         --wa: #128c4b;
         --wa-dark: #0d7039;
         --danger: #b91c1c;
+        --badge-ink: #ffffff;
         --hero-bg: #17141f;
+        --hero-ink: #f7f3ea;
+        --hero-muted: #cfc9ba;
+        --hero-line: #4a4457;
         --shadow: 0 10px 30px rgba(23, 19, 12, 0.08);
       }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #121009;
+        --surface: #1d1a13;
+        --surface-2: #29241a;
+        --ink: #f6f1e6;
+        --muted: #b6ad9c;
+        --line: #37311f;
+        --accent: #fbbf24;
+        --accent-bg: #f59e0b;
+        --accent-ink: #221503;
+        --wa: #1db45e;
+        --wa-dark: #25c96b;
+        --danger: #f87171;
+        --badge-ink: #1c0a0a;
+        --hero-bg: #0d0b12;
+        --hero-ink: #f7f3ea;
+        --hero-muted: #b8b1a0;
+        --hero-line: #2e2a3d;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+      /* No-JS fallback: follow the system preference until a theme is chosen. */
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme]) {
+          color-scheme: dark;
           --bg: #121009;
           --surface: #1d1a13;
           --surface-2: #29241a;
@@ -49,11 +94,13 @@
           --muted: #b6ad9c;
           --line: #37311f;
           --accent: #fbbf24;
-          --accent-bg: #f59e0b;
-          --accent-ink: #221503;
           --wa: #1db45e;
           --wa-dark: #25c96b;
           --danger: #f87171;
+          --badge-ink: #1c0a0a;
+          --hero-bg: #0d0b12;
+          --hero-muted: #b8b1a0;
+          --hero-line: #2e2a3d;
           --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
       }
@@ -103,6 +150,26 @@
         display: inline-flex; align-items: center;
       }
       nav.main a:hover { background: var(--surface-2); }
+      .theme-toggle {
+        width: 44px; height: 44px; min-height: 44px; flex: none; padding: 0;
+        border: 0; border-radius: 50%; cursor: pointer;
+        background: var(--accent-bg); color: var(--accent-ink);
+        display: grid; place-items: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      }
+      .theme-toggle:hover { filter: brightness(1.07); }
+      .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .theme-toggle svg { width: 22px; height: 22px; }
+      .theme-toggle .icon-sun { display: none; }
+      :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+      :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+      body, header.site, .card, .chip, .info, .empty, .search, .btn-ghost,
+      .rev-input, .rev-textarea, .rev-star, footer.site, .hero, .follow-band {
+        transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+      }
+      .search input::placeholder, .rev-input::placeholder, .rev-textarea::placeholder {
+        color: var(--muted); opacity: 1;
+      }
       .btn {
         border: 0; cursor: pointer; border-radius: 10px; font-weight: 800;
         padding: 10px 18px; display: inline-flex; align-items: center; gap: 8px;
@@ -118,17 +185,17 @@
       .btn-sm { padding: 6px 12px; font-size: 13.5px; min-height: 2.5rem; }
 
       /* ---------- Hero ---------- */
-      .hero { background: var(--hero-bg); color: #f7f3ea; }
+      .hero { background: var(--hero-bg); color: var(--hero-ink); }
       .hero .wrap { padding-block: 44px 0; }
       .hero h1 {
         margin: 0 0 10px; font-size: clamp(30px, 5.4vw, 46px);
         font-weight: 900; line-height: 1.35; max-width: 22ch;
       }
       .hero h1 .hl { color: var(--accent-bg); }
-      .hero p.lead { margin: 0 0 22px; font-size: 17.5px; color: #cfc9ba; max-width: 52ch; font-weight: 600; }
+      .hero p.lead { margin: 0 0 22px; font-size: 17.5px; color: var(--hero-muted); max-width: 52ch; font-weight: 600; }
       .hero .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
       .hero .cta .btn { font-size: 16px; padding: 12px 22px; }
-      .btn-outline-light { background: transparent; color: #f7f3ea; border: 1.5px solid #4a4457; }
+      .btn-outline-light { background: transparent; color: var(--hero-ink); border: 1.5px solid var(--hero-line); }
       .btn-outline-light:hover { border-color: var(--accent-bg); color: var(--accent-bg); }
       .hero-img { display: block; width: 100%; height: auto; }
 
@@ -185,10 +252,9 @@
       .gallery-thumbs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .badge {
         position: absolute; top: 10px; inset-inline-start: 10px;
-        background: var(--danger); color: #fff; font-weight: 800; font-size: 13px;
+        background: var(--danger); color: var(--badge-ink); font-weight: 800; font-size: 13px;
         padding: 3px 10px; border-radius: 999px;
       }
-      @media (prefers-color-scheme: dark) { .badge { color: #1c0a0a; background: #f87171; } }
       .wa-mini {
         position: absolute; bottom: 10px; inset-inline-end: 10px; z-index: 2;
         width: 44px; height: 44px; min-height: 44px; border: 0; border-radius: 50%;
@@ -279,23 +345,23 @@
       .contact-row .btn { font-size: 15.5px; padding: 12px 20px; }
 
       /* ---------- Follow & visitor counter ---------- */
-      .follow-band { background: var(--hero-bg); color: #f7f3ea; margin-top: 48px; }
+      .follow-band { background: var(--hero-bg); color: var(--hero-ink); margin-top: 48px; }
       .follow-inner {
         display: flex; align-items: center; gap: 28px 48px; flex-wrap: wrap;
         padding-block: 36px;
       }
       .follow-copy { flex: 1 1 300px; }
       .follow-copy h2 { margin: 0 0 6px; font-size: 27px; font-weight: 900; }
-      .follow-copy p { margin: 0 0 18px; color: #cfc9ba; font-weight: 600; font-size: 16px; max-width: 46ch; }
+      .follow-copy p { margin: 0 0 18px; color: var(--hero-muted); font-weight: 600; font-size: 16px; max-width: 46ch; }
       .btn-fb { background: #1877f2; color: #fff; font-size: 16px; padding: 12px 22px; }
       .btn-fb:hover { background: #1464cc; }
       .btn-fb svg { width: 20px; height: 20px; fill: #fff; flex: none; }
       .visitor-stat {
         display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
-        border-inline-start: 1px solid #37324a; padding-inline-start: 40px;
+        border-inline-start: 1px solid var(--hero-line); padding-inline-start: 40px;
       }
       .visitor-stat svg { width: 26px; height: 26px; stroke: var(--accent-bg); margin-bottom: 4px; }
-      .visitor-label { color: #cfc9ba; font-weight: 700; font-size: 15px; }
+      .visitor-label { color: var(--hero-muted); font-weight: 700; font-size: 15px; }
       .visitor-count {
         font-size: 38px; font-weight: 900; line-height: 1.25; color: var(--accent-bg);
         direction: ltr; unicode-bidi: embed; font-variant-numeric: tabular-nums;
@@ -303,7 +369,7 @@
       @media (max-width: 640px) {
         .visitor-stat {
           border-inline-start: 0; padding-inline-start: 0;
-          border-top: 1px solid #37324a; padding-top: 20px; width: 100%;
+          border-top: 1px solid var(--hero-line); padding-top: 20px; width: 100%;
         }
       }
 
@@ -344,6 +410,10 @@
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         #toast { transition: none; }
+        body, header.site, .card, .chip, .info, .empty, .search, .btn-ghost,
+        .rev-input, .rev-textarea, .rev-star, footer.site, .hero, .follow-band {
+          transition: none;
+        }
       }
     </style>
   </head>
@@ -358,6 +428,10 @@
             <span class="sub">موبايلات وإكسسوارات</span>
           </span>
         </a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="تفعيل الوضع الليلي" title="الوضع الليلي">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
         <nav class="main" aria-label="أقسام الموقع">
           <a href="#products">المنتجات</a>
           <a href="#shipping">الشحن</a>
@@ -1116,6 +1190,46 @@
           .then(showCount);
       }
 
+      /* ---------- Dark / light mode toggle ---------- */
+      function initThemeToggle() {
+        var btn = $("themeToggle");
+        if (!btn) return;
+        function currentTheme() {
+          return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        }
+        function paint(theme) {
+          var dark = theme === "dark";
+          btn.setAttribute("aria-pressed", dark ? "true" : "false");
+          btn.setAttribute("aria-label", dark ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي");
+          btn.setAttribute("title", dark ? "الوضع النهاري" : "الوضع الليلي");
+          var meta = $("themeColor");
+          if (meta) meta.setAttribute("content", dark ? "#121009" : "#f6f5f2");
+        }
+        function apply(theme, save) {
+          document.documentElement.setAttribute("data-theme", theme);
+          paint(theme);
+          if (save) {
+            try { localStorage.setItem("beckham-theme", theme); } catch (e) {}
+          }
+        }
+        paint(currentTheme());
+        btn.addEventListener("click", function () {
+          apply(currentTheme() === "dark" ? "light" : "dark", true);
+        });
+        /* Follow the system preference until the visitor picks a theme. */
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          var onSystemChange = function (ev) {
+            var saved = null;
+            try { saved = localStorage.getItem("beckham-theme"); } catch (e) {}
+            if (saved !== "light" && saved !== "dark") apply(ev.matches ? "dark" : "light", false);
+          };
+          if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+          else if (mq.addListener) mq.addListener(onSystemChange);
+        }
+      }
+
+      initThemeToggle();
       renderProducts();
       applySettingsToPage();
       initVisitorCounter();
