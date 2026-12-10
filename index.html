@@ -1302,7 +1302,7 @@
             <input class="co-input co-phone" id="coPhone" type="tel" maxlength="15" placeholder="01xxxxxxxxx" autocomplete="tel" inputmode="tel" required />
             <label class="co-label" for="coAddress"><span data-i18n="addressLabel">العنوان بالتفصيل</span> <span class="req" aria-hidden="true">*</span></label>
             <textarea class="co-textarea" id="coAddress" rows="3" maxlength="300" placeholder="المنطقة (مثال: البيطاش)، الشارع، رقم العمارة، علامة مميزة…" data-i18n-ph="addressPh" autocomplete="street-address" required></textarea>
-            <div class="ship-line" id="shipLine" aria-live="polite"></div>
+            <div class="ship-line" id="shipLine" aria-live="polite" hidden></div>
             <div class="pay-section" role="group" aria-labelledby="payTitle">
               <h4 id="payTitle" data-i18n="paymentTitle">عملية الدفع</h4>
               <p class="pay-sub" data-i18n="payUsing">ادفع باستخدام</p>
@@ -1447,7 +1447,6 @@
           subtotal: "إجمالي المنتجات", shipping: "الشحن", grandTotal: "الإجمالي النهائي",
           plusShipping: " + الشحن", shipByArea: "حسب المكان",
           shipDetected: "الشحن لـ{area}: {fee} جنيه — اتضاف للإجمالي النهائي.",
-          shipHintUnknown: "الشحن حسب المكان — اكتب اسم المنطقة في العنوان (البيطاش، الهانوفيل، أبو يوسف، الحديد والصلب، الكيلو 21 أو أكتوبر) عشان يتحسب تلقائياً ويتضاف للإجمالي.",
           cartShipNote: "الشحن حسب المنطقة داخل العجمي وبيتحسب تلقائياً لما تكتب اسم المنطقة في العنوان، والتوصيل من 2 إلى 4 أيام.",
           orderDetails: "بيانات الطلب", nameLabel: "الاسم", namePh: "اكتب اسمك",
           phoneNumLabel: "رقم الموبايل", addressLabel: "العنوان بالتفصيل",
@@ -1530,7 +1529,6 @@
           subtotal: "Subtotal", shipping: "Shipping", grandTotal: "Grand total",
           plusShipping: " + shipping", shipByArea: "Depends on location",
           shipDetected: "Shipping to {area}: {fee} EGP — added to the grand total.",
-          shipHintUnknown: "Shipping depends on location — write the area name in your address (Al-Baytash, Al-Hanovil, Abu Youssef, Al-Hadid wal-Solb, Kilo 21 or October) so it is calculated automatically and added to the total.",
           cartShipNote: "Shipping depends on the area within Agami and is calculated automatically when you write the area name in your address. Delivery in 2 to 4 days.",
           orderDetails: "Order details", nameLabel: "Name", namePh: "Write your name",
           phoneNumLabel: "Mobile number", addressLabel: "Full address",
@@ -2798,11 +2796,12 @@
         totalEl.textContent = fmtPrice(subtotal + (ship ? ship.fee : 0));
         if (plusEl) plusEl.hidden = !!ship;
         lineEl.className = "ship-line" + (ship ? " known" : "");
+        lineEl.hidden = !ship;
         lineEl.textContent = ship
           ? t("shipDetected")
               .replace("{area}", lang === "en" ? ship.nameEn : ship.name)
               .replace("{fee}", fmtPrice(ship.fee))
-          : t("shipHintUnknown");
+          : "";
       }
 
       function renderCart() {
