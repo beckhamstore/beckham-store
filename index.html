@@ -1411,6 +1411,10 @@
               <span class="sum-val"><span id="cartSubtotal">0</span> <small data-i18n="currency">جنيه</small></span>
             </div>
             <div class="sum-row">
+              <span data-i18n="fulfillmentTitle">طريقة الاستلام</span>
+              <span class="sum-val" id="cartFulfillment">توصيل</span>
+            </div>
+            <div class="sum-row">
               <span data-i18n="shipping">الشحن</span>
               <span class="sum-val" id="cartShipping">حسب المكان</span>
             </div>
@@ -1419,7 +1423,7 @@
               <span class="cart-total-val"><span id="cartTotal">0</span> <small data-i18n="currency">جنيه</small><small id="cartTotalPlus" data-i18n="plusShipping"> + الشحن</small></span>
             </div>
           </div>
-          <p class="cart-ship-note" data-i18n="cartShipNote">الشحن حسب المنطقة داخل العجمي وبيتحسب تلقائياً لما تكتب اسم المنطقة في العنوان، والتوصيل من 2 إلى 4 أيام.</p>
+          <p class="cart-ship-note" id="cartShipNote" data-i18n="cartShipNote">الشحن حسب المنطقة داخل العجمي وبيتحسب تلقائياً لما تكتب اسم المنطقة في العنوان، والتوصيل من 2 إلى 4 أيام.</p>
 
           <form class="checkout" id="checkoutForm" novalidate>
             <h3 data-i18n="orderDetails">بيانات الطلب</h3>
@@ -1429,7 +1433,24 @@
             <input class="co-input co-phone" id="coPhone" type="tel" maxlength="15" placeholder="01xxxxxxxxx" autocomplete="tel" inputmode="tel" required />
             <label class="co-label" for="coEmail"><span data-i18n="emailLabel">الإيميل</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
             <input class="co-input co-email" id="coEmail" type="email" maxlength="120" placeholder="example@email.com" autocomplete="email" inputmode="email" />
-            <label class="co-label" for="coAddress"><span data-i18n="addressLabel">العنوان بالتفصيل</span> <span class="req" aria-hidden="true">*</span></label>
+            <div class="pay-section" role="group" aria-labelledby="fulfillTitle">
+              <h4 id="fulfillTitle" data-i18n="fulfillmentTitle">طريقة الاستلام</h4>
+              <label class="pay-option">
+                <input type="radio" name="fulfillmentMethod" value="delivery" checked aria-label="توصيل" data-i18n-aria="fulfillmentDelivery" />
+                <span class="pay-text">
+                  <strong data-i18n="fulfillmentDelivery">توصيل</strong>
+                  <small data-i18n="fulfillmentDeliverySub">الشحن حسب المنطقة داخل العجمي، والتوصيل من 2 إلى 4 أيام</small>
+                </span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="fulfillmentMethod" value="pickup" aria-label="الاستلام من مقر العمل" data-i18n-aria="fulfillmentPickup" />
+                <span class="pay-text">
+                  <strong data-i18n="fulfillmentPickup">الاستلام من مقر العمل</strong>
+                  <small data-i18n="fulfillmentPickupSub">الشحن صفر — تستلم طلبك بنفسك من مقر العمل</small>
+                </span>
+              </label>
+            </div>
+            <label class="co-label" for="coAddress"><span data-i18n="addressLabel">العنوان بالتفصيل</span> <span class="req" id="coAddressReq" aria-hidden="true">*</span> <span class="opt" id="coAddressOpt" data-i18n="optional" hidden>(اختياري)</span></label>
             <textarea class="co-textarea" id="coAddress" rows="3" maxlength="300" placeholder="المنطقة (مثال: البيطاش)، الشارع، رقم العمارة، علامة مميزة…" data-i18n-ph="addressPh" autocomplete="street-address" required></textarea>
             <div class="ship-line" id="shipLine" aria-live="polite" hidden></div>
             <div class="pay-section" role="group" aria-labelledby="payTitle">
@@ -1640,6 +1661,10 @@
           noteLabel: "ملاحظات", optional: "(اختياري)", notePh: "أي ملاحظة على الطلب…",
           paymentTitle: "عملية الدفع", payUsing: "ادفع باستخدام", cashBadge: "نقدي",
           cod: "الدفع نقداً عند الاستلام", codSub: "ادفع كاش لما يوصلك الطلب",
+          fulfillmentTitle: "طريقة الاستلام", fulfillmentDelivery: "توصيل",
+          fulfillmentDeliverySub: "الشحن حسب المنطقة داخل العجمي، والتوصيل من 2 إلى 4 أيام",
+          fulfillmentPickup: "الاستلام من مقر العمل",
+          fulfillmentPickupSub: "الشحن صفر — تستلم طلبك بنفسك من مقر العمل",
           confirmOrder: "تأكيد الطلب", confirming: "جاري تأكيد الطلب…",
           orderSuccess: "تم استلام طلبك بنجاح، هنتواصل معاك للتأكيد",
           cancelOrder: "إلغاء الطلب", cancellingOrder: "جاري إلغاء الطلب…",
@@ -1739,6 +1764,10 @@
           noteLabel: "Notes", optional: "(optional)", notePh: "Any note on the order…",
           paymentTitle: "Checkout", payUsing: "Pay with", cashBadge: "Cash",
           cod: "Cash on delivery", codSub: "Pay in cash when your order arrives",
+          fulfillmentTitle: "How to receive your order", fulfillmentDelivery: "Delivery",
+          fulfillmentDeliverySub: "Shipping depends on the area within Agami, delivery in 2 to 4 days",
+          fulfillmentPickup: "Pickup from our workplace",
+          fulfillmentPickupSub: "No shipping fee — pick up your order yourself from our workplace",
           confirmOrder: "Confirm order", confirming: "Confirming your order…",
           orderSuccess: "Your order was received successfully, we will contact you to confirm",
           cancelOrder: "Cancel order", cancellingOrder: "Cancelling your order…",
@@ -3340,14 +3369,40 @@
         return best ? { name: best.name, nameEn: best.nameEn, fee: best.fee } : null;
       }
 
+      /* "delivery" (default) or "pickup" from the workplace. */
+      function fulfillmentMethod() {
+        var checked = document.querySelector('input[name="fulfillmentMethod"]:checked');
+        return checked && checked.value === "pickup" ? "pickup" : "delivery";
+      }
+
       function updateShippingUI() {
         var subtotalEl = $("cartSubtotal"), shipEl = $("cartShipping");
         var totalEl = $("cartTotal"), plusEl = $("cartTotalPlus"), lineEl = $("shipLine");
         if (!subtotalEl || !shipEl || !totalEl || !lineEl) return;
+        var pickup = fulfillmentMethod() === "pickup";
+        var fulfillEl = $("cartFulfillment");
+        if (fulfillEl) {
+          fulfillEl.textContent = t(pickup ? "fulfillmentPickup" : "fulfillmentDelivery");
+        }
         var addressEl = $("coAddress");
-        var ship = detectShipping(addressEl ? addressEl.value : "");
+        if (addressEl) addressEl.required = !pickup;
+        var reqEl = $("coAddressReq"), optEl = $("coAddressOpt");
+        if (reqEl) reqEl.hidden = pickup;
+        if (optEl) optEl.hidden = !pickup;
+        var noteEl = $("cartShipNote");
+        if (noteEl) noteEl.hidden = pickup;
+        var ship = pickup ? null : detectShipping(addressEl ? addressEl.value : "");
         var subtotal = cartTotal();
         subtotalEl.textContent = fmtPrice(subtotal);
+        if (pickup) {
+          shipEl.textContent = fmtPrice(0) + " " + t("currency");
+          totalEl.textContent = fmtPrice(subtotal);
+          if (plusEl) plusEl.hidden = true;
+          lineEl.className = "ship-line";
+          lineEl.hidden = true;
+          lineEl.textContent = "";
+          return;
+        }
         if (googleUser && freeDeliveryEligible) {
           shipEl.textContent = t("freeDelivery");
           totalEl.textContent = fmtPrice(subtotal);
@@ -3492,6 +3547,10 @@
         $("cartClose").addEventListener("click", function () { closeCart(false); });
         $("cartOverlay").addEventListener("click", function () { closeCart(false); });
         $("coAddress").addEventListener("input", updateShippingUI);
+        Array.prototype.forEach.call(
+          document.querySelectorAll('input[name="fulfillmentMethod"]'),
+          function (radio) { radio.addEventListener("change", updateShippingUI); }
+        );
 
         function continueShopping() {
           closeCart(false);
@@ -3533,6 +3592,7 @@
           var phone = normalizePhone($("coPhone").value);
           var email = $("coEmail").value.trim();
           var address = $("coAddress").value.trim();
+          var pickup = fulfillmentMethod() === "pickup";
           var note = $("coNote").value.trim();
           if (!name) {
             setCheckoutStatus(t("nameErr"), "error");
@@ -3549,7 +3609,7 @@
             $("coEmail").focus();
             return;
           }
-          if (!address) {
+          if (!pickup && !address) {
             setCheckoutStatus(t("addressErr"), "error");
             $("coAddress").focus();
             return;
@@ -3563,9 +3623,10 @@
 
           /* Fresh check right before confirming: free delivery only when
              this Google email has no prior (non-cancelled) order. */
-          checkFreeDelivery().then(function (freeDelivery) {
+          checkFreeDelivery().then(function (freeDeliveryNow) {
+            var freeDelivery = !pickup && freeDeliveryNow;
             var subtotal = cartTotal();
-            var ship = detectShipping(address);
+            var ship = pickup ? null : detectShipping(address);
             var grandTotal = subtotal + (freeDelivery ? 0 : (ship ? ship.fee : 0));
             var orderCode = generateOrderCode();
             var noteLines = [];
@@ -3577,8 +3638,14 @@
             }
             if (note) noteLines.push(note);
             noteLines.push("وسيلة الدفع: الدفع نقداً عند الاستلام");
+            noteLines.push(pickup
+              ? "طريقة الاستلام: الاستلام من مقر العمل"
+              : "طريقة الاستلام: توصيل");
             noteLines.push("إجمالي المنتجات: " + fmtPrice(subtotal) + " جنيه");
-            if (freeDelivery) {
+            if (pickup) {
+              noteLines.push("الشحن: 0 جنيه");
+              noteLines.push("الإجمالي: " + fmtPrice(grandTotal) + " جنيه");
+            } else if (freeDelivery) {
               if (ship) noteLines.push("المنطقة: " + ship.name);
               noteLines.push("التوصيل مجاني لأول طلب");
               noteLines.push("الشحن: 0 جنيه");
@@ -3594,7 +3661,7 @@
             var order = {
               customer_name: name,
               phone: phone,
-              address: address,
+              address: address || "الاستلام من مقر العمل",
               items: rows.map(function (row) {
                 return { name: row.product.name, price: Number(row.product.price), qty: row.qty };
               }),
@@ -3621,14 +3688,15 @@
                     name: name, phone: phone, address: address,
                     items: order.items, total: order.total,
                     subtotal: subtotal,
-                    shippingFee: freeDelivery ? 0 : (ship ? ship.fee : null),
+                    shippingFee: pickup ? 0 : (freeDelivery ? 0 : (ship ? ship.fee : null)),
                     shippingArea: ship ? ship.name : "",
                     shippingAreaEn: ship ? ship.nameEn : "",
                     freeDelivery: !!freeDelivery,
+                    fulfillment: pickup ? "pickup" : "delivery",
                     payment: "cod", note: note
                   });
                 }
-                if (typeof upsertAddress === "function") {
+                if (address && typeof upsertAddress === "function") {
                   upsertAddress({ name: name, phone: phone, address: address }, true);
                 }
                 freeDeliveryEligible = false;
@@ -4030,6 +4098,10 @@
             (o.code ? "<br />" + esc(t("orderCodeLabel")) +
               ': <span dir="ltr" style="unicode-bidi:embed">' + esc(o.code) + "</span>" : "") +
             (o.note ? "<br />" + esc(o.note) : "") + "</div>" +
+            (o.fulfillment
+              ? '<div class="order-meta">' + esc(t("fulfillmentTitle")) + ": " +
+                esc(t(o.fulfillment === "pickup" ? "fulfillmentPickup" : "fulfillmentDelivery")) + "</div>"
+              : "") +
             (("shippingFee" in o)
               ? '<div class="order-meta">' + esc(t("shipping")) + ": " +
                 (o.freeDelivery
