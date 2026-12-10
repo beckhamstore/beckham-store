@@ -707,7 +707,7 @@
       .co-textarea { resize: vertical; min-height: 74px; line-height: 1.65; }
       .co-input:focus, .co-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent-bg); }
       .co-input::placeholder, .co-textarea::placeholder { color: var(--muted); opacity: 1; }
-      .co-phone { direction: ltr; text-align: start; unicode-bidi: embed; font-variant-numeric: tabular-nums; }
+      .co-phone, .co-email { direction: ltr; text-align: start; unicode-bidi: embed; font-variant-numeric: tabular-nums; }
       .co-status { font-size: 14.5px; font-weight: 800; line-height: 1.65; }
       .co-status:empty { display: none; }
       .co-status.error { color: var(--danger); }
@@ -743,15 +743,15 @@
       .account-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .account-btn svg { width: 21px; height: 21px; stroke: var(--accent); flex: none; }
       @media (max-width: 640px) {
-        .account-btn { padding-inline: 10px; }
+        .account-btn { padding-inline: 8px; }
         .account-btn .account-btn-text { display: none; }
-        .bar { gap: 8px; padding-block: 8px; }
-        .brand { gap: 8px; }
-        .brand .mark { width: 36px; height: 36px; font-size: 19px; border-radius: 10px; }
-        .brand .name { font-size: 15px; letter-spacing: 0; }
-        .brand .sub { font-size: 11px; }
-        .theme-toggle { width: 40px; height: 40px; min-height: 40px; }
-        .cart-btn { padding-inline: 10px; }
+        .bar { gap: 6px; padding-block: 8px; padding-inline: 12px; }
+        .brand { gap: 7px; }
+        .brand .mark { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
+        .brand .name { font-size: 14px; letter-spacing: 0; }
+        .brand .sub { font-size: 10.5px; }
+        .theme-toggle { width: 38px; height: 38px; min-height: 38px; }
+        .cart-btn { padding-inline: 8px; }
         nav.main a { padding: 8px 10px; font-size: 14.5px; }
       }
       .fav-btn {
@@ -802,6 +802,29 @@
       .acct-avatar svg { width: 27px; height: 27px; stroke: currentColor; }
       .acct-greet h3 { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.4; }
       .acct-greet p { margin: 0; color: var(--muted); font-weight: 700; font-size: 13.5px; }
+      .acct-greet { flex-wrap: wrap; }
+      .acct-avatar { overflow: hidden; }
+      .acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .acct-greet-text { flex: 1; min-width: 0; }
+      .acct-greet p.acct-email {
+        direction: ltr; text-align: start; unicode-bidi: embed; overflow-wrap: anywhere;
+      }
+      .acct-greet p.free-badge { color: var(--wa); font-weight: 900; }
+      .acct-logout { flex: none; margin-inline-start: auto; }
+      .google-login { display: flex; flex-direction: column; gap: 7px; }
+      .google-btn {
+        width: 100%; min-height: 52px; padding: 11px 16px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 11px;
+        background: #fff; color: #1f1f1f; border: 1px solid var(--line);
+        border-radius: 14px; font-weight: 900; font-size: 16px; box-shadow: var(--shadow);
+      }
+      .google-btn:hover { background: #f8f9fa; border-color: #dadce0; }
+      .google-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .google-btn svg { width: 22px; height: 22px; flex: none; }
+      .google-hint {
+        margin: 0; text-align: center; color: var(--muted);
+        font-weight: 800; font-size: 13.5px;
+      }
       .acct-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       .acct-tile {
         background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
@@ -1054,6 +1077,61 @@
       @media (max-width: 420px) {
         .app-download { padding-inline: 18px; font-size: 15.5px; }
       }
+      /* ---------- Share dialog ---------- */
+      body.share-open { overflow: hidden; }
+      .share-overlay {
+        position: fixed; inset: 0; z-index: 110;
+        background: rgba(10, 8, 5, 0.58);
+        display: grid; place-items: center;
+        padding: 16px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .share-dialog {
+        width: min(420px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        padding: 18px 20px 20px; text-align: center;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .share-overlay:not([hidden]) .share-dialog { animation: lb-in .18s ease-out; }
+      }
+      .share-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+      .share-head h2 { margin: 0; font-size: 21px; font-weight: 900; }
+      .share-close {
+        width: 48px; height: 48px; min-height: 48px; padding: 0; flex: none; cursor: pointer;
+        border: 1px solid var(--line); border-radius: 50%;
+        background: var(--surface-2); color: var(--ink);
+        display: grid; place-items: center;
+      }
+      .share-close:hover { border-color: var(--accent-bg); }
+      .share-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .share-close svg { width: 24px; height: 24px; }
+      .share-hint { margin: 4px 0 14px; color: var(--muted); font-weight: 700; font-size: 14.5px; }
+      .share-qr {
+        display: block; width: min(280px, 72vw); height: auto; aspect-ratio: 1;
+        margin-inline: auto; background: #fff;
+        border: 1px solid var(--line); border-radius: 16px;
+      }
+      .share-url {
+        margin: 14px 0 0; padding: 9px 12px;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px;
+        direction: ltr; unicode-bidi: embed; overflow-wrap: anywhere;
+        font-weight: 800; font-size: 14px; color: var(--muted);
+      }
+      .share-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+      .share-actions .btn { width: 100%; padding: 12px 18px; font-size: 16px; min-height: 52px; }
+      .share-actions .btn svg { width: 20px; height: 20px; flex: none; }
+      .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .share-row .btn { font-size: 15.5px; }
+      .share-row .btn-fb { padding: 12px 10px; }
+      .share-copied {
+        min-height: 1.7em; margin-top: 10px;
+        color: var(--wa); font-weight: 900; font-size: 15px;
+      }
+      .share-copied:empty { min-height: 0; margin-top: 0; }
+
       #toast {
         position: fixed; bottom: 22px; inset-inline: 0; margin-inline: auto; width: fit-content;
         max-width: min(92vw, 480px); background: var(--ink); color: var(--bg);
@@ -1095,6 +1173,10 @@
         <button type="button" class="account-btn" id="accountBtn" aria-label="افتح حسابي" title="حسابي">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span class="account-btn-text" data-i18n="account">حسابي</span>
+        </button>
+        <button type="button" class="account-btn" id="shareBtn" aria-label="مشاركة الموقع" title="مشاركة" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
+          <span class="account-btn-text" data-i18n="share">مشاركة</span>
         </button>
         <nav class="main" aria-label="أقسام الموقع" data-i18n-aria="navProducts">
           <a href="#products" data-i18n="navProducts">المنتجات</a>
@@ -1303,6 +1385,8 @@
             <input class="co-input" id="coName" type="text" maxlength="80" placeholder="اكتب اسمك" data-i18n-ph="namePh" autocomplete="name" required />
             <label class="co-label" for="coPhone"><span data-i18n="phoneNumLabel">رقم الموبايل</span> <span class="req" aria-hidden="true">*</span></label>
             <input class="co-input co-phone" id="coPhone" type="tel" maxlength="15" placeholder="01xxxxxxxxx" autocomplete="tel" inputmode="tel" required />
+            <label class="co-label" for="coEmail"><span data-i18n="emailLabel">الإيميل</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
+            <input class="co-input co-email" id="coEmail" type="email" maxlength="120" placeholder="example@email.com" autocomplete="email" inputmode="email" />
             <label class="co-label" for="coAddress"><span data-i18n="addressLabel">العنوان بالتفصيل</span> <span class="req" aria-hidden="true">*</span></label>
             <textarea class="co-textarea" id="coAddress" rows="3" maxlength="300" placeholder="المنطقة (مثال: البيطاش)، الشارع، رقم العمارة، علامة مميزة…" data-i18n-ph="addressPh" autocomplete="street-address" required></textarea>
             <div class="ship-line" id="shipLine" aria-live="polite" hidden></div>
@@ -1402,6 +1486,40 @@
       </button>
     </div>
 
+    <div class="share-overlay" id="shareOverlay" hidden>
+      <div class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+        <div class="share-head">
+          <h2 id="shareTitle" data-i18n="shareTitle">مشاركة الموقع</h2>
+          <button type="button" class="share-close" id="shareClose" aria-label="إغلاق المشاركة" title="إغلاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <p class="share-hint" data-i18n="shareHint">ابعت اللينك لصحابك، أو خليهم يعملوا سكان للباركود وهيفتح الموقع على طول.</p>
+        <img class="share-qr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA6gAAAOoAQMAAADmj0trAAAABlBMVEUXEwz////WnP8UAAADY0lEQVR42u3dO27kMBBAwYbvf+fdwInA/sx4g52mUQoMQ9KoAiUPBEXGn08cQaVSqVQqlUqlUqlUKpVKpVKpVCqVSqVSqVQqlbpAjer4Pp+vHmeeT5if9n18xScOKpVKpVKpVCq1b9Tn/+WZnMfPe3IbD0/zXqlUKpVKpVKpO3v4eT7GceDnbZGGiLun6WEqlUqlUqlU6o09PEycKEeA9TCVSqVSqVQq9Xf08BC6xySK/I8eplKpVCqVSqXe1cPzhOHnT44z0Y8Vmz9MpVKpVCqVSr2ih8ur//x3sLxXKpVKpVKpVOq2Hm5XZEthXDZzVKPE3eG9UqlUKpVKpVIX9nC8miDRzYUoF14bUtl7pVKpVCqVSqVu6+EufaP6Yq7M6bKHzR+mUqlUKpVKpV7Rw91I77zoRFnR3UQLPUylUqlUKpVKvaKHc/0OUyaiHzE+iloPU6lUKpVKpVI39/BxMt7YfDlerSZRJrf3SqVSqVQqlUrd1sORpkmUUyaimkER/Xpr+Zl6mEqlUqlUKpW6sIeHZdbKm8ufvxPDephKpVKpVCqVurOH86Xu5nwy3zDMuPBeqVQqlUqlUqkLe/jNDTi6Wj4u6WEqlUqlUqlU6l09XBbykMd5oYkuifUwlUqlUqlUKvWWHo5mDnD3zd28AEW5FJv3SqVSqVQqlUpd28Pzjsxd6MYbQ816mEqlUqlUKpW6v4cjraIWzS518z3dcLEeplKpVCqVSqWu7eGXn8INWzPHONEizJegUqlUKpVKpS7u4TKPy5vLYI5xwvBxg/dKpVKpVCqVSt3Ww13ZljvWxRtziXNv62EqlUqlUqlU6toejmbltCN0y0LOS08czw/zh6lUKpVKpVKpu3t42Li53Iv5aONoxoTD/GEqlUqlUqlU6g093F0tmzbG7+m6zTv0MJVKpVKpVCp1cw93Cw5HM0T8ciHiaMafvVcqlUqlUqlU6s4eLsv2uD8/Ybga9mumUqlUKpVKpd7cw9HMfMg/P66aL0GlUqlUKpVK/QU9/KPNmstnWm+NSqVSqVQqlXpLDw/b1UW1UsS8c0d3eK9UKpVKpVKp1IU9PGdtNB/T5WXZ8v9hvgSVSqVSqVQqdXcP/8+DSqVSqVQqlUqlUqlUKpVKpVKpVCqVSqVSqVQq9XPqX17BC/mJl6eaAAAAAElFTkSuQmCC" alt="باركود QR لموقع BECKHAM STORE — اعمل سكان عشان تفتح الموقع" width="936" height="936" />
+        <p class="share-url">https://beckhamstore.github.io/beckham-store/</p>
+        <div class="share-actions">
+          <button type="button" class="btn btn-accent" id="shareNativeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
+            <span data-i18n="shareLink">مشاركة اللينك</span>
+          </button>
+          <div class="share-row">
+            <a class="btn btn-wa" href="https://wa.me/?text=BECKHAM%20STORE%20%E2%80%94%20%D9%85%D9%88%D8%A8%D8%A7%D9%8A%D9%84%D8%A7%D8%AA%20%D9%88%D8%A5%D9%83%D8%B3%D8%B3%D9%88%D8%A7%D8%B1%D8%A7%D8%AA%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B9%D8%AC%D9%85%D9%8A%0Ahttps%3A//beckhamstore.github.io/beckham-store/" target="_blank" rel="noopener">
+              <span data-i18n="shareWhatsApp">واتساب</span>
+            </a>
+            <a class="btn btn-fb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fbeckhamstore.github.io%2Fbeckham-store%2F" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>
+              <span data-i18n="shareFacebook">فيسبوك</span>
+            </a>
+          </div>
+          <button type="button" class="btn btn-ghost" id="shareCopyBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="shareCopyText" data-i18n="copyLink">نسخ اللينك</span>
+          </button>
+        </div>
+        <div class="share-copied" id="shareCopied" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -1429,6 +1547,11 @@
       var I18N = {
         ar: {
           brandSub: "موبايلات وإكسسوارات", cart: "السلة", account: "حسابي",
+          share: "مشاركة", shareTitle: "مشاركة الموقع",
+          shareHint: "ابعت اللينك لصحابك، أو خليهم يعملوا سكان للباركود وهيفتح الموقع على طول.",
+          shareLink: "مشاركة اللينك", shareWhatsApp: "واتساب", shareFacebook: "فيسبوك",
+          copyLink: "نسخ اللينك", copied: "اتنسخ ✓",
+          shareText: "BECKHAM STORE — موبايلات وإكسسوارات في العجمي",
           navProducts: "المنتجات", navShipping: "الشحن", navAbout: "عن المتجر", navContact: "تواصل معانا",
           heroTitle1: "كل ما يخص الموبايلات والإكسسوارات", heroTitle2: "في مكان واحد",
           heroLead: "أحدث الموبايلات وأفضل الإكسسوارات — سماعات، شواحن، جرابات واسكرينات — بجودة مضمونة وأسعار تنافسية، وعروض وخصومات مستمرة.",
@@ -1470,6 +1593,14 @@
           favAdd: "أضف للمفضلة", favRemove: "شيل من المفضلة", favorites: "المفضلة",
           myOrders: "طلباتي", addresses: "العناوين", language: "اللغة",
           hello: "أهلاً بيك", accountSub: "طلباتك ومفضلتك وعناوينك محفوظة على الجهاز ده",
+          googleLogin: "تسجيل الدخول بجوجل", googleLogout: "تسجيل الخروج",
+          googleHint: "سجّل بجوجل والتوصيل مجاني في أول طلب 🎉",
+          googleWelcome: "أهلاً بيك، تم تسجيل الدخول بجوجل",
+          googleLoggedOut: "تم تسجيل الخروج",
+          googleLoginFailed: "معلش، تسجيل الدخول بجوجل ما كملش. جرّب تاني.",
+          freeDelivery: "التوصيل مجاني لأول طلب 🎉",
+          emailLabel: "الإيميل",
+          emailErr: "اكتب إيميل صحيح أو سيبه فاضي.",
           orderOne: "طلب", orderMany: "طلبات", productOne: "منتج", productMany: "منتجات",
           emptyNoProductsTitle: "لسه مفيش منتجات معروضة",
           emptyNoProductsText: "منتجات جديدة هتظهر هنا قريب — تابعنا واستفسر عن أحدث الأسعار والعروض واتساب.",
@@ -1513,6 +1644,11 @@
         },
         en: {
           brandSub: "Phones & Accessories", cart: "Cart", account: "Account",
+          share: "Share", shareTitle: "Share the store",
+          shareHint: "Send the link to your friends, or let them scan the QR code to open the store right away.",
+          shareLink: "Share the link", shareWhatsApp: "WhatsApp", shareFacebook: "Facebook",
+          copyLink: "Copy the link", copied: "Copied ✓",
+          shareText: "BECKHAM STORE — Phones & accessories in Agami",
           navProducts: "Products", navShipping: "Shipping", navAbout: "About", navContact: "Contact us",
           heroTitle1: "Everything for phones and accessories", heroTitle2: "in one place",
           heroLead: "The latest phones and the best accessories — earphones, chargers, cases and screen protectors — with guaranteed quality, competitive prices and ongoing offers.",
@@ -1554,6 +1690,14 @@
           favAdd: "Add to favorites", favRemove: "Remove from favorites", favorites: "Favorites",
           myOrders: "My Orders", addresses: "Addresses", language: "Language",
           hello: "Welcome", accountSub: "Your orders, favorites and addresses are saved on this device",
+          googleLogin: "Sign in with Google", googleLogout: "Sign out",
+          googleHint: "Sign in with Google and get free delivery on your first order 🎉",
+          googleWelcome: "Welcome, you are signed in with Google",
+          googleLoggedOut: "Signed out",
+          googleLoginFailed: "Sorry, Google sign-in did not complete. Please try again.",
+          freeDelivery: "Free delivery on your first order 🎉",
+          emailLabel: "Email",
+          emailErr: "Enter a valid email or leave it empty.",
           orderOne: "order", orderMany: "orders", productOne: "product", productMany: "products",
           emptyNoProductsTitle: "No products yet",
           emptyNoProductsText: "New products will appear here soon — follow us and ask about the latest prices and offers on WhatsApp.",
@@ -2680,6 +2824,250 @@
 
       }
 
+      /* ---------- Google sign-in (Supabase Auth) + free first delivery ---------- */
+      var GOOGLE_SESSION_KEY = "beckham-google-session-v1";
+      var googleSession = null; /* { accessToken, refreshToken, expiresAt } */
+      var googleUser = null; /* { name, email, avatar } */
+      var freeDeliveryEligible = false;
+
+      var GOOGLE_G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+        '<path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>' +
+        '<path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>' +
+        '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>' +
+        '<path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+
+      function saveGoogleSession() {
+        try {
+          if (googleSession) localStorage.setItem(GOOGLE_SESSION_KEY, JSON.stringify(googleSession));
+          else localStorage.removeItem(GOOGLE_SESSION_KEY);
+        } catch (e) {}
+      }
+
+      function loadGoogleSession() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(GOOGLE_SESSION_KEY) || "null");
+          if (parsed && parsed.accessToken) googleSession = parsed;
+        } catch (e) { googleSession = null; }
+      }
+
+      function signInWithGoogle() {
+        var redirectTo = window.location.origin + window.location.pathname;
+        window.location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google" +
+          "&redirect_to=" + encodeURIComponent(redirectTo);
+      }
+
+      /* After the Google redirect, Supabase returns the session in the URL
+         hash. Save it, then clean the hash off the address. */
+      function consumeAuthRedirect() {
+        var hash = window.location.hash || "";
+        if (hash.indexOf("access_token=") === -1 &&
+            hash.indexOf("error=") === -1 &&
+            hash.indexOf("error_description=") === -1) return false;
+        var params = {};
+        hash.replace(/^#/, "").split("&").forEach(function (pair) {
+          var i = pair.indexOf("=");
+          if (i > 0) {
+            params[decodeURIComponent(pair.slice(0, i))] =
+              decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
+          }
+        });
+        try {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch (e) {}
+        if (params.access_token) {
+          googleSession = {
+            accessToken: params.access_token,
+            refreshToken: params.refresh_token || "",
+            expiresAt: Date.now() + (parseInt(params.expires_in, 10) || 3600) * 1000
+          };
+          saveGoogleSession();
+          return true;
+        }
+        if (params.error || params.error_description) toast(t("googleLoginFailed"));
+        return false;
+      }
+
+      function fetchGoogleUser() {
+        return fetch(SUPABASE_URL + "/auth/v1/user", {
+            method: "GET",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + googleSession.accessToken
+            }
+          })
+          .then(function (res) {
+            if (!res.ok) {
+              var err = new Error("google user fetch failed");
+              err.status = res.status;
+              throw err;
+            }
+            return res.json();
+          })
+          .then(function (user) {
+            var meta = (user && user.user_metadata) || {};
+            googleUser = {
+              name: meta.full_name || meta.name || "",
+              email: (user && user.email) || meta.email || "",
+              avatar: meta.avatar_url || meta.picture || ""
+            };
+            return googleUser;
+          });
+      }
+
+      function refreshGoogleSession() {
+        if (!googleSession || !googleSession.refreshToken) {
+          var noToken = new Error("no refresh token");
+          noToken.status = 401;
+          return Promise.reject(noToken);
+        }
+        return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ refresh_token: googleSession.refreshToken })
+          })
+          .then(function (res) {
+            if (!res.ok) {
+              var err = new Error("google session refresh failed");
+              err.status = res.status;
+              throw err;
+            }
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data || !data.access_token) {
+              var bad = new Error("google session refresh failed");
+              bad.status = 401;
+              throw bad;
+            }
+            googleSession = {
+              accessToken: data.access_token,
+              refreshToken: data.refresh_token || googleSession.refreshToken,
+              expiresAt: Date.now() + (parseInt(data.expires_in, 10) || 3600) * 1000
+            };
+            saveGoogleSession();
+          });
+      }
+
+      function prefillGoogleCheckout(force) {
+        if (!googleUser) return;
+        var nameEl = $("coName"), emailEl = $("coEmail");
+        if (nameEl && googleUser.name && (force || !nameEl.value.trim())) {
+          nameEl.value = googleUser.name;
+        }
+        if (emailEl && googleUser.email && (force || !emailEl.value.trim())) {
+          emailEl.value = googleUser.email;
+        }
+      }
+
+      /* Free delivery applies to the first (non-cancelled) order of a
+         Google-signed-in customer; the database decides via RPC. */
+      function checkFreeDelivery() {
+        if (!googleUser || !googleUser.email) {
+          freeDeliveryEligible = false;
+          if (typeof updateShippingUI === "function") updateShippingUI();
+          return Promise.resolve(false);
+        }
+        return fetch(SUPABASE_URL + "/rest/v1/rpc/has_prior_orders", {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " +
+                (googleSession ? googleSession.accessToken : SUPABASE_KEY),
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ p_email: googleUser.email })
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error("has_prior_orders failed");
+            return res.text();
+          })
+          .then(function (text) {
+            var value = null;
+            try { value = text ? JSON.parse(text) : null; } catch (e) { value = text; }
+            var hasPrior = value === true || value === 1 || value === "true";
+            var changed = freeDeliveryEligible === hasPrior;
+            freeDeliveryEligible = !hasPrior;
+            if (typeof updateShippingUI === "function") updateShippingUI();
+            if (changed && typeof accountOpen !== "undefined" && accountOpen) renderAccount();
+            return freeDeliveryEligible;
+          })
+          .catch(function () {
+            freeDeliveryEligible = false;
+            if (typeof updateShippingUI === "function") updateShippingUI();
+            return false;
+          });
+      }
+
+      function onGoogleUserReady(justSignedIn) {
+        prefillGoogleCheckout(true);
+        renderAccount();
+        checkFreeDelivery();
+        if (justSignedIn) toast(t("googleWelcome"));
+      }
+
+      function restoreGoogleSession(justSignedIn, retried, prevErr) {
+        if (!googleSession) return;
+        var expired = !googleSession.expiresAt ||
+          googleSession.expiresAt <= Date.now() + 30000;
+        var attempt = expired
+          ? refreshGoogleSession().then(fetchGoogleUser)
+          : fetchGoogleUser();
+        attempt
+          .then(function () { onGoogleUserReady(justSignedIn); })
+          .catch(function (err) {
+            if (!retried && googleSession && googleSession.refreshToken) {
+              refreshGoogleSession()
+                .then(fetchGoogleUser)
+                .then(function () { onGoogleUserReady(justSignedIn); })
+                .catch(function (retryErr) { restoreGoogleSession(null, true, retryErr); });
+              return;
+            }
+            /* Only drop the saved session when the server rejects it;
+               a network failure keeps it for the next visit. */
+            var status = (err && err.status) || (prevErr && prevErr.status);
+            if (status === 400 || status === 401 || status === 403) {
+              googleSession = null;
+              saveGoogleSession();
+            }
+            googleUser = null;
+            freeDeliveryEligible = false;
+            renderAccount();
+            if (typeof updateShippingUI === "function") updateShippingUI();
+          });
+      }
+
+      function signOutGoogle() {
+        var token = googleSession && googleSession.accessToken;
+        var email = googleUser && googleUser.email;
+        googleSession = null;
+        googleUser = null;
+        freeDeliveryEligible = false;
+        saveGoogleSession();
+        var emailEl = $("coEmail");
+        if (emailEl && email && emailEl.value.trim() === email) emailEl.value = "";
+        renderAccount();
+        if (typeof updateShippingUI === "function") updateShippingUI();
+        toast(t("googleLoggedOut"));
+        if (token) {
+          fetch(SUPABASE_URL + "/auth/v1/logout", {
+              method: "POST",
+              headers: {
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + token
+              }
+            }).catch(function () {});
+        }
+      }
+
+      function initGoogleAuth() {
+        var justSignedIn = consumeAuthRedirect();
+        if (!googleSession) loadGoogleSession();
+        if (googleSession) restoreGoogleSession(justSignedIn, false);
+      }
+
       /* ---------- Shopping cart & checkout ---------- */
       var CART_KEY = "beckham-cart-v1";
       var cart = [];
@@ -2803,6 +3191,15 @@
         var ship = detectShipping(addressEl ? addressEl.value : "");
         var subtotal = cartTotal();
         subtotalEl.textContent = fmtPrice(subtotal);
+        if (googleUser && freeDeliveryEligible) {
+          shipEl.textContent = t("freeDelivery");
+          totalEl.textContent = fmtPrice(subtotal);
+          if (plusEl) plusEl.hidden = true;
+          lineEl.className = "ship-line known";
+          lineEl.hidden = false;
+          lineEl.textContent = t("freeDelivery");
+          return;
+        }
         shipEl.textContent = ship
           ? fmtPrice(ship.fee) + " " + t("currency") + " — " +
             (lang === "en" ? ship.nameEn : ship.name)
@@ -2880,8 +3277,10 @@
         if (cartOpen) return;
         cartOpen = true;
         cartLastFocus = document.activeElement;
+        prefillGoogleCheckout(false);
         if (typeof applyDefaultAddress === "function") applyDefaultAddress(false);
         renderCart();
+        checkFreeDelivery();
         $("cartOverlay").hidden = false;
         $("cartDrawer").hidden = false;
         document.body.classList.add("cart-open");
@@ -2975,6 +3374,7 @@
           }
           var name = $("coName").value.trim();
           var phone = normalizePhone($("coPhone").value);
+          var email = $("coEmail").value.trim();
           var address = $("coAddress").value.trim();
           var note = $("coNote").value.trim();
           if (!name) {
@@ -2987,92 +3387,115 @@
             $("coPhone").focus();
             return;
           }
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setCheckoutStatus(t("emailErr"), "error");
+            $("coEmail").focus();
+            return;
+          }
           if (!address) {
             setCheckoutStatus(t("addressErr"), "error");
             $("coAddress").focus();
             return;
           }
 
-          var subtotal = cartTotal();
-          var ship = detectShipping(address);
-          var grandTotal = subtotal + (ship ? ship.fee : 0);
-          var orderCode = generateOrderCode();
-          var noteLines = [];
-          noteLines.push("كود الطلب: " + orderCode);
-          if (note) noteLines.push(note);
-          noteLines.push("وسيلة الدفع: الدفع نقداً عند الاستلام");
-          noteLines.push("إجمالي المنتجات: " + fmtPrice(subtotal) + " جنيه");
-          if (ship) {
-            noteLines.push("المنطقة: " + ship.name);
-            noteLines.push("الشحن: " + fmtPrice(ship.fee) + " جنيه");
-            noteLines.push("الإجمالي شامل الشحن: " + fmtPrice(grandTotal) + " جنيه");
-          } else {
-            noteLines.push("الشحن: حسب المكان (المنطقة مش معروفة من العنوان)");
-            noteLines.push("الإجمالي: " + fmtPrice(subtotal) + " جنيه + الشحن حسب المكان");
-          }
-          var order = {
-            customer_name: name,
-            phone: phone,
-            address: address,
-            items: rows.map(function (row) {
-              return { name: row.product.name, price: Number(row.product.price), qty: row.qty };
-            }),
-            total: grandTotal,
-            note: noteLines.join("\n")
-          };
           checkoutSending = true;
           var submitBtn = $("checkoutSubmit");
           submitBtn.disabled = true;
           submitBtn.textContent = t("confirming");
           setCheckoutStatus("", "");
 
-          fetch(SUPABASE_URL + "/rest/v1/orders", {
-              method: "POST",
-              headers: {
-                "apikey": SUPABASE_KEY,
-                "Authorization": "Bearer " + SUPABASE_KEY,
-                "Content-Type": "application/json",
-                "Prefer": "return=minimal"
-              },
-              body: JSON.stringify(order)
-            })
-            .then(function (res) {
-              if (!res.ok) throw new Error("order insert failed");
-              if (typeof saveMyOrder === "function") {
-                saveMyOrder({
-                  date: new Date().toISOString(),
-                  code: orderCode, status: "received",
-                  name: name, phone: phone, address: address,
-                  items: order.items, total: order.total,
-                  subtotal: subtotal,
-                  shippingFee: ship ? ship.fee : null,
-                  shippingArea: ship ? ship.name : "",
-                  shippingAreaEn: ship ? ship.nameEn : "",
-                  payment: "cod", note: note
-                });
-              }
-              if (typeof upsertAddress === "function") {
-                upsertAddress({ name: name, phone: phone, address: address }, true);
-              }
-              cart = [];
-              saveCart();
-              lastOrderCode = orderCode;
-              successCancelStatus = { key: "", code: "" };
-              cartSuccessShown = true;
-              updateSuccessCancelUI();
-              $("checkoutForm").reset();
-              if (typeof applyDefaultAddress === "function") applyDefaultAddress(true);
-              renderCart();
-              toast(t("orderSuccessToast"));
-            })
-            .catch(function () {
-              setCheckoutStatus(t("orderFailed"), "error");
-            })
-            .then(function () {
-              checkoutSending = false;
-              submitBtn.disabled = false;
-              submitBtn.textContent = t("confirmOrder");
-            });
+          /* Fresh check right before confirming: free delivery only when
+             this Google email has no prior (non-cancelled) order. */
+          checkFreeDelivery().then(function (freeDelivery) {
+            var subtotal = cartTotal();
+            var ship = detectShipping(address);
+            var grandTotal = subtotal + (freeDelivery ? 0 : (ship ? ship.fee : 0));
+            var orderCode = generateOrderCode();
+            var noteLines = [];
+            noteLines.push("كود الطلب: " + orderCode);
+            if (googleUser && googleUser.email) {
+              noteLines.push("إيميل جوجل: " + googleUser.email);
+            } else if (email) {
+              noteLines.push("الإيميل: " + email);
+            }
+            if (note) noteLines.push(note);
+            noteLines.push("وسيلة الدفع: الدفع نقداً عند الاستلام");
+            noteLines.push("إجمالي المنتجات: " + fmtPrice(subtotal) + " جنيه");
+            if (freeDelivery) {
+              if (ship) noteLines.push("المنطقة: " + ship.name);
+              noteLines.push("التوصيل مجاني لأول طلب");
+              noteLines.push("الشحن: 0 جنيه");
+              noteLines.push("الإجمالي شامل الشحن: " + fmtPrice(grandTotal) + " جنيه");
+            } else if (ship) {
+              noteLines.push("المنطقة: " + ship.name);
+              noteLines.push("الشحن: " + fmtPrice(ship.fee) + " جنيه");
+              noteLines.push("الإجمالي شامل الشحن: " + fmtPrice(grandTotal) + " جنيه");
+            } else {
+              noteLines.push("الشحن: حسب المكان (المنطقة مش معروفة من العنوان)");
+              noteLines.push("الإجمالي: " + fmtPrice(subtotal) + " جنيه + الشحن حسب المكان");
+            }
+            var order = {
+              customer_name: name,
+              phone: phone,
+              address: address,
+              items: rows.map(function (row) {
+                return { name: row.product.name, price: Number(row.product.price), qty: row.qty };
+              }),
+              total: grandTotal,
+              note: noteLines.join("\n")
+            };
+
+            fetch(SUPABASE_URL + "/rest/v1/orders", {
+                method: "POST",
+                headers: {
+                  "apikey": SUPABASE_KEY,
+                  "Authorization": "Bearer " + SUPABASE_KEY,
+                  "Content-Type": "application/json",
+                  "Prefer": "return=minimal"
+                },
+                body: JSON.stringify(order)
+              })
+              .then(function (res) {
+                if (!res.ok) throw new Error("order insert failed");
+                if (typeof saveMyOrder === "function") {
+                  saveMyOrder({
+                    date: new Date().toISOString(),
+                    code: orderCode, status: "received",
+                    name: name, phone: phone, address: address,
+                    items: order.items, total: order.total,
+                    subtotal: subtotal,
+                    shippingFee: freeDelivery ? 0 : (ship ? ship.fee : null),
+                    shippingArea: ship ? ship.name : "",
+                    shippingAreaEn: ship ? ship.nameEn : "",
+                    freeDelivery: !!freeDelivery,
+                    payment: "cod", note: note
+                  });
+                }
+                if (typeof upsertAddress === "function") {
+                  upsertAddress({ name: name, phone: phone, address: address }, true);
+                }
+                freeDeliveryEligible = false;
+                cart = [];
+                saveCart();
+                lastOrderCode = orderCode;
+                successCancelStatus = { key: "", code: "" };
+                cartSuccessShown = true;
+                updateSuccessCancelUI();
+                $("checkoutForm").reset();
+                if (typeof applyDefaultAddress === "function") applyDefaultAddress(true);
+                prefillGoogleCheckout(false);
+                renderCart();
+                toast(t("orderSuccessToast"));
+              })
+              .catch(function () {
+                setCheckoutStatus(t("orderFailed"), "error");
+              })
+              .then(function () {
+                checkoutSending = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = t("confirmOrder");
+              });
+          });
         });
 
         document.addEventListener("keydown", function (ev) {
@@ -3452,12 +3875,14 @@
             (o.note ? "<br />" + esc(o.note) : "") + "</div>" +
             (("shippingFee" in o)
               ? '<div class="order-meta">' + esc(t("shipping")) + ": " +
-                (o.shippingFee != null
-                  ? fmtPrice(o.shippingFee) + " " + esc(t("currency")) +
-                    (o.shippingArea
-                      ? " — " + esc(lang === "en" && o.shippingAreaEn ? o.shippingAreaEn : o.shippingArea)
-                      : "")
-                  : esc(t("shipByArea"))) + "</div>"
+                (o.freeDelivery
+                  ? esc(t("freeDelivery"))
+                  : (o.shippingFee != null
+                    ? fmtPrice(o.shippingFee) + " " + esc(t("currency")) +
+                      (o.shippingArea
+                        ? " — " + esc(lang === "en" && o.shippingAreaEn ? o.shippingAreaEn : o.shippingArea)
+                        : "")
+                    : esc(t("shipByArea")))) + "</div>"
               : "") +
             '<div class="order-foot">' +
               '<span class="order-total">' + esc(t(o.shippingFee != null ? "grandTotal" : "total")) + ": " + fmtPrice(o.total) + " " + esc(t("currency")) + "</span>" +
@@ -3483,11 +3908,38 @@
         if (addrInput) acctFormState.address = addrInput.value;
 
         var chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+        var greetHtml;
+        if (googleUser) {
+          greetHtml =
+            '<div class="acct-greet">' +
+              (googleUser.avatar
+                ? '<span class="acct-avatar"><img src="' + esc(googleUser.avatar) +
+                  '" alt="" referrerpolicy="no-referrer" /></span>'
+                : '<span class="acct-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>') +
+              '<div class="acct-greet-text"><h3>' + esc(googleUser.name || t("hello")) + "</h3>" +
+                (googleUser.email
+                  ? '<p class="acct-email" dir="ltr">' + esc(googleUser.email) + "</p>"
+                  : "<p>" + esc(t("accountSub")) + "</p>") +
+                (freeDeliveryEligible
+                  ? '<p class="free-badge">' + esc(t("freeDelivery")) + "</p>" : "") +
+              "</div>" +
+              '<button type="button" class="btn btn-ghost btn-sm acct-logout" data-acct-action="google-logout">' +
+                esc(t("googleLogout")) + "</button>" +
+            "</div>";
+        } else {
+          greetHtml =
+            '<div class="acct-greet">' +
+              '<span class="acct-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>' +
+              "<div><h3>" + esc(t("hello")) + "</h3><p>" + esc(t("accountSub")) + "</p></div>" +
+            "</div>" +
+            '<div class="google-login">' +
+              '<button type="button" class="google-btn" data-acct-action="google-login">' +
+                GOOGLE_G_SVG + "<span>" + esc(t("googleLogin")) + "</span></button>" +
+              '<p class="google-hint">' + esc(t("googleHint")) + "</p>" +
+            "</div>";
+        }
         body.innerHTML =
-          '<div class="acct-greet">' +
-            '<span class="acct-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>' +
-            "<div><h3>" + esc(t("hello")) + "</h3><p>" + esc(t("accountSub")) + "</p></div>" +
-          "</div>" +
+          greetHtml +
           '<div class="acct-tiles">' +
             '<button type="button" class="acct-tile" data-acct-tab="orders" aria-pressed="' +
               (accountTab === "orders" ? "true" : "false") + '">' +
@@ -3805,6 +4257,10 @@
         var accountBtn = $("accountBtn");
         accountBtn.setAttribute("aria-label", lang === "en" ? "Open my account" : "افتح حسابي");
         accountBtn.setAttribute("title", t("account"));
+        $("shareBtn").setAttribute("aria-label", lang === "en" ? "Share the store" : "مشاركة الموقع");
+        $("shareBtn").setAttribute("title", t("share"));
+        $("shareClose").setAttribute("aria-label", lang === "en" ? "Close sharing" : "إغلاق المشاركة");
+        $("shareClose").setAttribute("title", t("close"));
         $("accountClose").setAttribute("aria-label", lang === "en" ? "Close account" : "إغلاق الحساب");
         $("accountClose").setAttribute("title", t("close"));
         $("cartClose").setAttribute("aria-label", lang === "en" ? "Close cart" : "إغلاق السلة");
@@ -3847,6 +4303,16 @@
           if (tab) { accountTab = tab.getAttribute("data-acct-tab"); renderAccount(); return; }
           var langBtn = el.closest("[data-lang]");
           if (langBtn) { applyLanguage(langBtn.getAttribute("data-lang")); return; }
+          var googleAction = el.closest(
+            '[data-acct-action="google-login"], [data-acct-action="google-logout"]');
+          if (googleAction) {
+            if (googleAction.getAttribute("data-acct-action") === "google-login") {
+              signInWithGoogle();
+            } else {
+              signOutGoogle();
+            }
+            return;
+          }
           var openBtn = el.closest("[data-open-product]");
           if (openBtn) { openProductDetail(openBtn.getAttribute("data-open-product"), openBtn); return; }
           var addBtn = el.closest("[data-fav-add]");
@@ -3925,11 +4391,89 @@
         });
       }
 
+      /* ---------- Share the store (link + QR code) ---------- */
+      var SITE_URL = "https://beckhamstore.github.io/beckham-store/";
+      var shareOpen = false;
+      var shareCopyTimer = null;
+
+      function setCopiedFeedback() {
+        $("shareCopyText").textContent = t("copied");
+        $("shareCopied").textContent = t("copied");
+        toast(t("copied"));
+        if (shareCopyTimer) clearTimeout(shareCopyTimer);
+        shareCopyTimer = setTimeout(function () {
+          $("shareCopyText").textContent = t("copyLink");
+          $("shareCopied").textContent = "";
+        }, 2600);
+      }
+
+      function copySiteLink() {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = SITE_URL;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          setCopiedFeedback();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(SITE_URL).then(setCopiedFeedback, fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      function openShare() {
+        shareOpen = true;
+        $("shareCopyText").textContent = t("copyLink");
+        $("shareCopied").textContent = "";
+        $("shareOverlay").hidden = false;
+        document.body.classList.add("share-open");
+        $("shareClose").focus({ preventScroll: true });
+      }
+
+      function closeShare() {
+        if (!shareOpen) return;
+        shareOpen = false;
+        $("shareOverlay").hidden = true;
+        document.body.classList.remove("share-open");
+        $("shareBtn").focus({ preventScroll: true });
+      }
+
+      function initShare() {
+        $("shareBtn").addEventListener("click", openShare);
+        $("shareClose").addEventListener("click", closeShare);
+        $("shareOverlay").addEventListener("click", function (ev) {
+          if (ev.target === $("shareOverlay")) closeShare();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && shareOpen) closeShare();
+        });
+        $("shareCopyBtn").addEventListener("click", copySiteLink);
+        $("shareNativeBtn").addEventListener("click", function () {
+          if (navigator.share) {
+            navigator.share({
+              title: "BECKHAM STORE",
+              text: t("shareText"),
+              url: SITE_URL
+            }).catch(function () { /* visitor closed the share sheet */ });
+          } else {
+            copySiteLink();
+          }
+        });
+      }
+
       initCart();
+      initShare();
       initLightbox();
       initThemeToggle();
       initAccountDetail();
       applyLanguage(lang);
+      initGoogleAuth();
       initVisitorCounter();
     </script>
   </body>
