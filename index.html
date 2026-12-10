@@ -3695,9 +3695,10 @@
           .trim();
       }
 
-      /* Returns { name, nameEn, fee } for the first area mentioned in the
-         address, or null when no known area is written. A standalone "21"
-         (or "ال21") counts as Kilo 21. */
+      /* Returns { name, nameEn, fee } for the first area mentioned by name
+         in the address, or null when no known area is written. A named area
+         always wins; a standalone "21" (or "ال21") counts as Kilo 21 only
+         when no known area is named anywhere in the address. */
       function detectShipping(address) {
         var text = " " + normalizeAddressText(address) + " ";
         if (text.trim() === "") return null;
@@ -3711,12 +3712,14 @@
             }
           });
         });
-        [" 21 ", " ال21 "].forEach(function (needle) {
-          var idx = text.indexOf(needle);
-          if (idx !== -1 && (!best || idx < best.idx)) {
-            best = { idx: idx, name: "الكيلو 21", nameEn: "Kilo 21", fee: 20 };
-          }
-        });
+        if (!best) {
+          [" 21 ", " ال21 "].forEach(function (needle) {
+            var idx = text.indexOf(needle);
+            if (idx !== -1 && (!best || idx < best.idx)) {
+              best = { idx: idx, name: "الكيلو 21", nameEn: "Kilo 21", fee: 20 };
+            }
+          });
+        }
         return best ? { name: best.name, nameEn: best.nameEn, fee: best.fee } : null;
       }
 
