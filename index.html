@@ -611,14 +611,14 @@
       .cart-head h2 { margin: 0; font-size: 21px; font-weight: 900; display: flex; align-items: center; gap: 9px; }
       .cart-head h2 svg { width: 24px; height: 24px; stroke: var(--accent); }
       .cart-close {
-        width: 44px; height: 44px; min-height: 44px; padding: 0; flex: none; cursor: pointer;
+        width: 48px; height: 48px; min-height: 48px; padding: 0; flex: none; cursor: pointer;
         border: 1px solid var(--line); border-radius: 50%;
         background: var(--surface-2); color: var(--ink);
         display: grid; place-items: center;
       }
       .cart-close:hover { border-color: var(--accent-bg); }
       .cart-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .cart-close svg { width: 21px; height: 21px; }
+      .cart-close svg { width: 24px; height: 24px; }
       .cart-body {
         flex: 1; overflow-y: auto; overscroll-behavior: contain;
         padding: 16px 18px calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -810,6 +810,18 @@
       .lang-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
       .acct-panel { display: flex; flex-direction: column; gap: 11px; }
       .acct-panel h3 { margin: 2px 0 0; font-size: 18px; font-weight: 900; }
+      .acct-panel-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+      .acct-panel-close {
+        width: 48px; height: 48px; min-height: 48px; padding: 0; flex: none; cursor: pointer;
+        border: 1px solid var(--line); border-radius: 50%;
+        background: var(--surface-2); color: var(--ink);
+        display: grid; place-items: center;
+      }
+      .acct-panel-close:hover { border-color: var(--accent-bg); }
+      .acct-panel-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .acct-panel-close svg { width: 24px; height: 24px; }
       .acct-empty {
         border: 1.5px dashed var(--line); border-radius: 14px; padding: 26px 16px;
         text-align: center; color: var(--muted); font-weight: 700; background: var(--surface);
@@ -906,7 +918,8 @@
       .pd-icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       .pd-icon-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; }
       .pd-icon-btn.pd-fav[aria-pressed="true"] svg { fill: #dc2626; stroke: #dc2626; }
-      [dir="ltr"] .pd-back svg { transform: scaleX(-1); }
+      .pd-icon-btn.pd-close { width: 48px; height: 48px; min-height: 48px; }
+      .pd-icon-btn.pd-close svg { width: 24px; height: 24px; stroke-width: 2.6; }
       .pd-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
       .pd-inner { max-width: 1020px; margin-inline: auto; padding: 16px 16px 26px; }
       .pd-layout { display: grid; gap: 20px; grid-template-columns: 1fr; }
@@ -1295,8 +1308,8 @@
 
     <div class="pd-overlay" id="pdOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="pdName">
       <div class="pd-head">
-        <button type="button" class="pd-icon-btn pd-back" id="pdBack" aria-label="رجوع" title="رجوع">
-          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        <button type="button" class="pd-icon-btn pd-close" id="pdBack" aria-label="إغلاق" title="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
         <span class="pd-head-title" id="pdHeadTitle"></span>
         <button type="button" class="pd-icon-btn pd-fav" id="pdFav" aria-pressed="false" aria-label="أضف للمفضلة" title="المفضلة">
@@ -2862,30 +2875,6 @@
             })
             .then(function (res) {
               if (!res.ok) throw new Error("order insert failed");
-              /* Push notification to the store owner (fire-and-forget:
-                 a failure here must never affect the checkout success). */
-              try {
-                /* Generic alert only: no customer personal data leaves
-                   the private orders system. */
-                var lines = [
-                  "طلب جديد وصل على موقع BECKHAM STORE.",
-                  "افتح صفحة الطلبات عشان تشوف التفاصيل."
-                ];
-                /* Header values must be ASCII, so the Arabic title is
-                   sent RFC 2047 encoded, which ntfy decodes. */
-                var title = "طلب جديد BECKHAM STORE";
-                var encodedTitle = "=?UTF-8?B?" +
-                  btoa(unescape(encodeURIComponent(title))) + "?=";
-                fetch("https://ntfy.sh/beckham-orders-457fe03049620c92", {
-                  method: "POST",
-                  headers: {
-                    "Title": encodedTitle,
-                    "Priority": "high",
-                    "Tags": "shopping_cart"
-                  },
-                  body: lines.join("\n")
-                }).catch(function () {});
-              } catch (e) {}
               if (typeof saveMyOrder === "function") {
                 saveMyOrder({
                   date: new Date().toISOString(),
@@ -3060,10 +3049,19 @@
         return found ? prodName(found) : item.name;
       }
 
+      function acctPanelHead(titleKey) {
+        return '<div class="acct-panel-head"><h3>' + esc(t(titleKey)) + "</h3>" +
+          '<button type="button" class="acct-panel-close" data-acct-close ' +
+            'aria-label="' + esc(t("close") + ": " + t(titleKey)) + '" title="' + esc(t("close")) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" ' +
+              'stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>' +
+          "</button></div>";
+      }
+
       function accountPanelHtml() {
         if (accountTab === "favorites") {
           var favProducts = favorites.map(productById).filter(Boolean);
-          var fh = "<h3>" + esc(t("favorites")) + "</h3>";
+          var fh = acctPanelHead("favorites");
           if (!favProducts.length) {
             return fh + '<div class="acct-empty"><strong>' + esc(t("favEmptyTitle")) + "</strong>" +
               esc(t("favEmptyText")) +
@@ -3092,7 +3090,7 @@
         }
 
         if (accountTab === "addresses") {
-          var ah = "<h3>" + esc(t("addresses")) + "</h3>";
+          var ah = acctPanelHead("addresses");
           if (!addresses.length) {
             ah += '<div class="acct-empty"><strong>' + esc(t("addrEmptyTitle")) + "</strong>" +
               esc(t("addrEmptyText")) + "</div>";
@@ -3128,7 +3126,8 @@
           return ah;
         }
 
-        var oh = "<h3>" + esc(t("myOrders")) + "</h3>";
+        if (accountTab !== "orders") return "";
+        var oh = acctPanelHead("myOrders");
         if (!myOrders.length) {
           return oh + '<div class="acct-empty"><strong>' + esc(t("ordersEmptyTitle")) + "</strong>" +
             esc(t("ordersEmptyText")) +
@@ -3204,7 +3203,7 @@
               "</span>" +
             "</div>" +
           "</div>" +
-          '<div class="acct-panel">' + accountPanelHtml() + "</div>";
+          (accountTab ? '<div class="acct-panel">' + accountPanelHtml() + "</div>" : "");
 
         var form = $("acctAddrForm");
         if (form) {
@@ -3318,8 +3317,8 @@
         if (pdIndex >= images.length) pdIndex = 0;
         var im = images[pdIndex];
         $("pdHeadTitle").textContent = prodName(p);
-        $("pdBack").setAttribute("aria-label", t("back"));
-        $("pdBack").setAttribute("title", t("back"));
+        $("pdBack").setAttribute("aria-label", t("close"));
+        $("pdBack").setAttribute("title", t("close"));
         $("pdQtyCtrl").setAttribute("aria-label", t("qty"));
         $("pdQtyDec").setAttribute("aria-label", t("decQty"));
         $("pdQtyInc").setAttribute("aria-label", t("incQty"));
@@ -3516,6 +3515,17 @@
         $("accountBody").addEventListener("click", function (ev) {
           var el = ev.target.closest ? ev.target : null;
           if (!el) return;
+          if (el.closest("[data-acct-close]")) {
+            var closedTab = accountTab;
+            accountTab = null;
+            renderAccount();
+            $("accountBody").scrollTop = 0;
+            var backTo = closedTab
+              ? $("accountBody").querySelector('[data-acct-tab="' + closedTab + '"]')
+              : null;
+            if (backTo) backTo.focus({ preventScroll: true });
+            return;
+          }
           var tab = el.closest("[data-acct-tab]");
           if (tab) { accountTab = tab.getAttribute("data-acct-tab"); renderAccount(); return; }
           var langBtn = el.closest("[data-lang]");
