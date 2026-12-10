@@ -1132,6 +1132,48 @@
       }
       .share-copied:empty { min-height: 0; margin-top: 0; }
 
+      /* ---------- Welcome popup (Google sign-in, free first delivery) ---------- */
+      body.welcome-open { overflow: hidden; }
+      .welcome-overlay {
+        position: fixed; inset: 0; z-index: 108;
+        background: rgba(10, 8, 5, 0.58);
+        display: grid; place-items: center;
+        padding: 16px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .welcome-dialog {
+        position: relative;
+        width: min(420px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        padding: 30px 22px 22px; text-align: center;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .welcome-overlay:not([hidden]) .welcome-dialog { animation: lb-in .18s ease-out; }
+      }
+      .welcome-close {
+        position: absolute; top: 12px; inset-inline-end: 12px;
+        width: 48px; height: 48px; min-height: 48px; padding: 0; cursor: pointer;
+        border: 1px solid var(--line); border-radius: 50%;
+        background: var(--surface-2); color: var(--ink);
+        display: grid; place-items: center;
+      }
+      .welcome-close:hover { border-color: var(--accent-bg); }
+      .welcome-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .welcome-close svg { width: 24px; height: 24px; }
+      .welcome-icon {
+        width: 64px; height: 64px; margin-inline: auto; border-radius: 50%;
+        background: var(--accent-bg); color: var(--accent-ink);
+        display: grid; place-items: center;
+      }
+      .welcome-icon svg { width: 34px; height: 34px; stroke: currentColor; }
+      .welcome-dialog h2 {
+        margin: 16px 0 20px; font-size: clamp(22px, 6vw, 27px);
+        font-weight: 900; line-height: 1.55;
+      }
+      .welcome-actions { display: flex; flex-direction: column; gap: 10px; }
+      .welcome-later { width: 100%; min-height: 50px; font-size: 16px; }
+
       #toast {
         position: fixed; bottom: 22px; inset-inline: 0; margin-inline: auto; width: fit-content;
         max-width: min(92vw, 480px); background: var(--ink); color: var(--bg);
@@ -1520,6 +1562,22 @@
       </div>
     </div>
 
+    <div class="welcome-overlay" id="welcomeOverlay" hidden>
+      <div class="welcome-dialog" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+        <button type="button" class="welcome-close" id="welcomeClose" aria-label="إغلاق" title="إغلاق" data-i18n-aria="close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <div class="welcome-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        </div>
+        <h2 id="welcomeTitle" data-i18n="welcomePopupTitle">سجّل الدخول بحساب جوجل والتوصيل مجاني لأول طلب 🎉</h2>
+        <div class="welcome-actions">
+          <button type="button" class="google-btn" id="welcomeGoogleBtn"><span data-i18n="googleLogin">تسجيل الدخول بجوجل</span></button>
+          <button type="button" class="btn btn-ghost welcome-later" id="welcomeLaterBtn" data-i18n="welcomeLater">بعدين</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -1599,6 +1657,8 @@
           googleLoggedOut: "تم تسجيل الخروج",
           googleLoginFailed: "معلش، تسجيل الدخول بجوجل ما كملش. جرّب تاني.",
           freeDelivery: "التوصيل مجاني لأول طلب 🎉",
+          welcomePopupTitle: "سجّل الدخول بحساب جوجل والتوصيل مجاني لأول طلب 🎉",
+          welcomeLater: "بعدين",
           emailLabel: "الإيميل",
           emailErr: "اكتب إيميل صحيح أو سيبه فاضي.",
           orderOne: "طلب", orderMany: "طلبات", productOne: "منتج", productMany: "منتجات",
@@ -1696,6 +1756,8 @@
           googleLoggedOut: "Signed out",
           googleLoginFailed: "Sorry, Google sign-in did not complete. Please try again.",
           freeDelivery: "Free delivery on your first order 🎉",
+          welcomePopupTitle: "Sign in with Google and get free delivery on your first order 🎉",
+          welcomeLater: "Later",
           emailLabel: "Email",
           emailErr: "Enter a valid email or leave it empty.",
           orderOne: "order", orderMany: "orders", productOne: "product", productMany: "products",
@@ -3002,6 +3064,8 @@
       }
 
       function onGoogleUserReady(justSignedIn) {
+        markWelcomePopupSeen();
+        closeWelcomePopup();
         prefillGoogleCheckout(true);
         renderAccount();
         checkFreeDelivery();
@@ -3036,6 +3100,11 @@
             freeDeliveryEligible = false;
             renderAccount();
             if (typeof updateShippingUI === "function") updateShippingUI();
+            /* Session was rejected and cleared above: now we know the
+               visitor is not signed in, so the popup may show. If the
+               session was kept (network failure), maybeShowWelcomePopup
+               sees it and stays hidden. */
+            maybeShowWelcomePopup();
           });
       }
 
@@ -3062,10 +3131,94 @@
         }
       }
 
+      /* ---------- Welcome popup: auto-shown once per session on open,
+         only when the visitor is not signed in with Google. When a saved
+         session exists we wait for restoreGoogleSession to decide, so a
+         signed-in visitor never sees it flash. ---------- */
+      var WELCOME_POPUP_KEY = "beckham-welcome-popup-v1";
+      var welcomePopupOpen = false;
+      var welcomePopupTimer = null;
+
+      function welcomePopupSeen() {
+        try { return sessionStorage.getItem(WELCOME_POPUP_KEY) === "1"; }
+        catch (e) { return false; }
+      }
+
+      function markWelcomePopupSeen() {
+        try { sessionStorage.setItem(WELCOME_POPUP_KEY, "1"); } catch (e) {}
+      }
+
+      function otherOverlayOpen() {
+        return (typeof cartOpen !== "undefined" && cartOpen) ||
+          (typeof accountOpen !== "undefined" && accountOpen) ||
+          (typeof pdOpen !== "undefined" && pdOpen) ||
+          (typeof shareOpen !== "undefined" && shareOpen) ||
+          (typeof lb !== "undefined" && lb && lb.open);
+      }
+
+      function openWelcomePopup() {
+        welcomePopupTimer = null;
+        if (welcomePopupOpen || welcomePopupSeen() || googleUser || googleSession) return;
+        if (otherOverlayOpen()) {
+          welcomePopupTimer = setTimeout(openWelcomePopup, 1200);
+          return;
+        }
+        markWelcomePopupSeen();
+        welcomePopupOpen = true;
+        $("welcomeOverlay").hidden = false;
+        document.body.classList.add("welcome-open");
+        $("welcomeGoogleBtn").focus({ preventScroll: true });
+      }
+
+      function maybeShowWelcomePopup() {
+        if (welcomePopupOpen || welcomePopupTimer || welcomePopupSeen() ||
+            googleUser || googleSession) return;
+        welcomePopupTimer = setTimeout(openWelcomePopup, 700);
+      }
+
+      function closeWelcomePopup() {
+        if (welcomePopupTimer) {
+          clearTimeout(welcomePopupTimer);
+          welcomePopupTimer = null;
+        }
+        if (!welcomePopupOpen) return;
+        welcomePopupOpen = false;
+        $("welcomeOverlay").hidden = true;
+        document.body.classList.remove("welcome-open");
+      }
+
+      function initWelcomePopup() {
+        $("welcomeGoogleBtn").insertAdjacentHTML("afterbegin", GOOGLE_G_SVG);
+        $("welcomeClose").addEventListener("click", closeWelcomePopup);
+        $("welcomeLaterBtn").addEventListener("click", closeWelcomePopup);
+        $("welcomeGoogleBtn").addEventListener("click", function () {
+          markWelcomePopupSeen();
+          closeWelcomePopup();
+          signInWithGoogle();
+        });
+        $("welcomeOverlay").addEventListener("click", function (ev) {
+          if (ev.target === $("welcomeOverlay")) closeWelcomePopup();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (!welcomePopupOpen) return;
+          if (ev.key === "Escape") { closeWelcomePopup(); return; }
+          if (ev.key !== "Tab") return;
+          var btns = [$("welcomeClose"), $("welcomeGoogleBtn"), $("welcomeLaterBtn")];
+          var first = btns[0];
+          var last = btns[btns.length - 1];
+          if (ev.shiftKey && document.activeElement === first) {
+            ev.preventDefault(); last.focus();
+          } else if (!ev.shiftKey && document.activeElement === last) {
+            ev.preventDefault(); first.focus();
+          }
+        });
+      }
+
       function initGoogleAuth() {
         var justSignedIn = consumeAuthRedirect();
         if (!googleSession) loadGoogleSession();
         if (googleSession) restoreGoogleSession(justSignedIn, false);
+        else maybeShowWelcomePopup();
       }
 
       /* ---------- Shopping cart & checkout ---------- */
@@ -4473,6 +4626,7 @@
       initThemeToggle();
       initAccountDetail();
       applyLanguage(lang);
+      initWelcomePopup();
       initGoogleAuth();
       initVisitorCounter();
     </script>
