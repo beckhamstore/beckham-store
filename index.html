@@ -722,6 +722,10 @@
       .cart-success .ok-mark svg { width: 38px; height: 38px; stroke: #fff; }
       .cart-success p { margin: 0 0 20px; font-size: 18px; font-weight: 900; line-height: 1.7; }
       .cart-success .btn-ghost { width: 100%; padding: 11px 18px; font-size: 15.5px; min-height: 48px; }
+      .success-order-code { margin: -10px 0 14px; color: var(--muted); font-weight: 800; font-size: 14.5px; }
+      .cart-success .btn-danger { width: 100%; padding: 11px 18px; font-size: 15.5px; min-height: 48px; margin-bottom: 10px; }
+      .cart-success .btn-danger[disabled] { opacity: .6; cursor: wait; }
+      #cancelSuccessStatus { margin-bottom: 12px; }
       @media (max-width: 640px) {
         .cart-btn { padding-inline: 12px; }
         .cart-btn .cart-btn-text { display: none; }
@@ -863,6 +867,8 @@
         background: var(--wa); color: #fff; font-weight: 900; font-size: 12px;
         padding: 2px 10px; border-radius: 999px;
       }
+      .order-status.cancelled { background: var(--danger); color: var(--badge-ink); }
+      .order-foot .btn-danger[disabled] { opacity: .6; cursor: wait; }
       .order-items { margin: 8px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
       .order-items li { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; font-size: 14px; }
       .order-meta { color: var(--muted); font-weight: 700; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
@@ -1324,6 +1330,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <p data-i18n="orderSuccess">تم استلام طلبك بنجاح، هنتواصل معاك للتأكيد</p>
+          <div class="success-order-code" id="successOrderCode" hidden></div>
+          <button type="button" class="btn btn-danger" id="cancelSuccessOrder" data-i18n="cancelOrder" hidden>إلغاء الطلب</button>
+          <div class="co-status" id="cancelSuccessStatus" aria-live="polite"></div>
           <button type="button" class="btn btn-ghost" id="cartContinueSuccess" data-i18n="continueShopping">متابعة التسوق</button>
         </div>
       </div>
@@ -1452,6 +1461,9 @@
           cod: "الدفع نقداً عند الاستلام", codSub: "ادفع كاش لما يوصلك الطلب",
           confirmOrder: "تأكيد الطلب", confirming: "جاري تأكيد الطلب…",
           orderSuccess: "تم استلام طلبك بنجاح، هنتواصل معاك للتأكيد",
+          cancelOrder: "إلغاء الطلب", cancellingOrder: "جاري إلغاء الطلب…",
+          orderCancelled: "تم إلغاء الطلب", orderCodeLabel: "كود الطلب",
+          cancelFailed: "معلش، ما قدرناش نلغي الطلب دلوقتي. كلمنا واتساب على 01220763632 عشان نلغيهولك.",
           continueShopping: "متابعة التسوق", qty: "الكمية",
           addToCart: "أضف للسلة", addToCartBig: "أضف إلى العربة", discount: "خصم",
           viewDetails: "عرض تفاصيل: ", prevImage: "الصورة السابقة", nextImage: "الصورة التالية",
@@ -1533,6 +1545,9 @@
           cod: "Cash on delivery", codSub: "Pay in cash when your order arrives",
           confirmOrder: "Confirm order", confirming: "Confirming your order…",
           orderSuccess: "Your order was received successfully, we will contact you to confirm",
+          cancelOrder: "Cancel order", cancellingOrder: "Cancelling your order…",
+          orderCancelled: "Order cancelled", orderCodeLabel: "Order code",
+          cancelFailed: "Sorry, we could not cancel the order right now. Message us on WhatsApp at 01220763632 and we will cancel it for you.",
           continueShopping: "Continue shopping", qty: "Quantity",
           addToCart: "Add to cart", addToCartBig: "Add to cart", discount: "Off",
           viewDetails: "View details: ", prevImage: "Previous image", nextImage: "Next image",
@@ -2670,6 +2685,10 @@
       var cart = [];
       var cartOpen = false;
       var cartSuccessShown = false;
+      var lastOrderCode = "";
+      var cancellingCodes = {};
+      var successCancelStatus = { key: "", code: "" };
+      var accountCancelStatus = { key: "", code: "" };
       var cartLastFocus = null;
       var cartHistoryPushed = false;
       var checkoutSending = false;
@@ -2925,6 +2944,9 @@
         }
         $("cartContinueEmpty").addEventListener("click", continueShopping);
         $("cartContinueSuccess").addEventListener("click", continueShopping);
+        $("cancelSuccessOrder").addEventListener("click", function () {
+          cancelOrder(lastOrderCode, "success");
+        });
 
         $("cartItems").addEventListener("click", function (ev) {
           var btn = ev.target.closest ? ev.target.closest("[data-cart-action]") : null;
@@ -2974,7 +2996,9 @@
           var subtotal = cartTotal();
           var ship = detectShipping(address);
           var grandTotal = subtotal + (ship ? ship.fee : 0);
+          var orderCode = generateOrderCode();
           var noteLines = [];
+          noteLines.push("كود الطلب: " + orderCode);
           if (note) noteLines.push(note);
           noteLines.push("وسيلة الدفع: الدفع نقداً عند الاستلام");
           noteLines.push("إجمالي المنتجات: " + fmtPrice(subtotal) + " جنيه");
@@ -3017,6 +3041,7 @@
               if (typeof saveMyOrder === "function") {
                 saveMyOrder({
                   date: new Date().toISOString(),
+                  code: orderCode, status: "received",
                   name: name, phone: phone, address: address,
                   items: order.items, total: order.total,
                   subtotal: subtotal,
@@ -3031,7 +3056,10 @@
               }
               cart = [];
               saveCart();
+              lastOrderCode = orderCode;
+              successCancelStatus = { key: "", code: "" };
               cartSuccessShown = true;
+              updateSuccessCancelUI();
               $("checkoutForm").reset();
               if (typeof applyDefaultAddress === "function") applyDefaultAddress(true);
               renderCart();
@@ -3181,6 +3209,127 @@
         if (accountOpen) renderAccount();
       }
 
+      /* ---------- Order cancellation (Supabase RPC: cancel_order) ---------- */
+      function generateOrderCode() {
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var code = "";
+        if (window.crypto && window.crypto.getRandomValues) {
+          var arr = new Uint32Array(8);
+          window.crypto.getRandomValues(arr);
+          for (var i = 0; i < 8; i++) code += chars.charAt(arr[i] % chars.length);
+        } else {
+          for (var j = 0; j < 8; j++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
+        }
+        return code;
+      }
+
+      function findMyOrder(code) {
+        var found = null;
+        if (typeof myOrders !== "undefined" && Array.isArray(myOrders)) {
+          myOrders.forEach(function (o) { if (o && o.code === code) found = o; });
+        }
+        return found;
+      }
+
+      function cancelStatusHtml(status) {
+        if (!status || !status.key) return "";
+        var html = esc(t(status.key));
+        if (status.key === "cancelFailed") {
+          var num = waNumber();
+          if (num) {
+            var msg = "أهلاً BECKHAM STORE، عاوز ألغي الطلب" +
+              (status.code ? " — كود الطلب: " + status.code : "") + ".";
+            html += ' <a href="https://wa.me/' + num + "?text=" +
+              encodeURIComponent(msg) + '" target="_blank" rel="noopener">' +
+              esc(t("whatsappLabel")) + "</a>";
+          }
+        }
+        return html;
+      }
+
+      function updateSuccessCancelUI() {
+        var btn = $("cancelSuccessOrder");
+        var codeEl = $("successOrderCode");
+        var statusEl = $("cancelSuccessStatus");
+        if (!btn || !codeEl || !statusEl) return;
+        var order = lastOrderCode ? findMyOrder(lastOrderCode) : null;
+        var cancelled = !!(order && order.status === "cancelled");
+        var busy = !!(lastOrderCode && cancellingCodes[lastOrderCode]);
+        btn.hidden = !lastOrderCode || cancelled;
+        btn.disabled = busy;
+        btn.textContent = busy ? t("cancellingOrder") : t("cancelOrder");
+        codeEl.hidden = !lastOrderCode;
+        codeEl.innerHTML = lastOrderCode
+          ? esc(t("orderCodeLabel")) + ': <span dir="ltr" style="unicode-bidi:embed">' +
+            esc(lastOrderCode) + "</span>"
+          : "";
+        statusEl.className = "co-status" +
+          (successCancelStatus.key === "cancelFailed" ? " error"
+            : successCancelStatus.key ? " success" : "");
+        statusEl.innerHTML = cancelStatusHtml(successCancelStatus);
+      }
+
+      function cancelOrder(code, source) {
+        if (!code || cancellingCodes[code]) return;
+        var existing = findMyOrder(code);
+        if (existing && existing.status === "cancelled") return;
+        cancellingCodes[code] = true;
+        if (source === "success") successCancelStatus = { key: "", code: "" };
+        if (source === "account") accountCancelStatus = { key: "", code: "" };
+        updateSuccessCancelUI();
+        if (accountOpen) renderAccount();
+
+        fetch(SUPABASE_URL + "/rest/v1/rpc/cancel_order", {
+            method: "POST",
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": "Bearer " + SUPABASE_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ p_code: code })
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error("cancel_order failed");
+            return res.text();
+          })
+          .then(function (text) {
+            var value = null;
+            try { value = text ? JSON.parse(text) : null; } catch (e) { value = text; }
+            if (value === false || value === 0 ||
+                (Array.isArray(value) && value.length === 0)) {
+              throw new Error("cancel_order did not cancel");
+            }
+            delete cancellingCodes[code];
+            myOrders.forEach(function (o) {
+              if (o && o.code === code) o.status = "cancelled";
+            });
+            saveLocalList(MY_ORDERS_KEY, myOrders);
+            if (source === "success" || code === lastOrderCode) {
+              successCancelStatus = { key: "orderCancelled", code: code };
+            }
+            if (source === "account") {
+              accountCancelStatus = { key: "orderCancelled", code: code };
+            }
+            updateSuccessCancelUI();
+            if (accountOpen) renderAccount();
+            toast(t("orderCancelled"));
+          })
+          .catch(function () {
+            delete cancellingCodes[code];
+            if (source === "success") {
+              successCancelStatus = { key: "cancelFailed", code: code };
+            }
+            if (source === "account") {
+              accountCancelStatus = { key: "cancelFailed", code: code };
+            }
+            updateSuccessCancelUI();
+            if (accountOpen) renderAccount();
+            toast(t("cancelFailed"));
+          });
+      }
+
       var accountOpen = false;
       var accountTab = "orders";
       var accountLastFocus = null;
@@ -3272,6 +3421,11 @@
 
         if (accountTab !== "orders") return "";
         var oh = acctPanelHead("myOrders");
+        if (accountCancelStatus.key) {
+          oh += '<div class="co-status ' +
+            (accountCancelStatus.key === "cancelFailed" ? "error" : "success") +
+            '" aria-live="polite">' + cancelStatusHtml(accountCancelStatus) + "</div>";
+        }
         if (!myOrders.length) {
           return oh + '<div class="acct-empty"><strong>' + esc(t("ordersEmptyTitle")) + "</strong>" +
             esc(t("ordersEmptyText")) +
@@ -3279,9 +3433,11 @@
             esc(t("browseProducts")) + "</button></div>";
         }
         myOrders.forEach(function (o, idx) {
+          var isCancelled = o.status === "cancelled";
           oh += '<div class="order-card">' +
             '<div class="order-head"><span class="order-date">' + esc(fmtDate(o.date)) + "</span>" +
-            '<span class="order-status">' + esc(t("orderReceived")) + "</span></div>" +
+            '<span class="order-status' + (isCancelled ? " cancelled" : "") + '">' +
+            esc(t(isCancelled ? "orderCancelled" : "orderReceived")) + "</span></div>" +
             '<ul class="order-items">';
           o.items.forEach(function (item) {
             oh += "<li><span>" + esc(orderItemDisplayName(item)) + " × " + esc(item.qty) + "</span>" +
@@ -3291,6 +3447,8 @@
             '<div class="order-meta">' + esc(o.name || "") +
             (o.phone ? ' • <span dir="ltr" style="unicode-bidi:embed">' + esc(o.phone) + "</span>" : "") +
             (o.address ? "<br />" + esc(o.address) : "") +
+            (o.code ? "<br />" + esc(t("orderCodeLabel")) +
+              ': <span dir="ltr" style="unicode-bidi:embed">' + esc(o.code) + "</span>" : "") +
             (o.note ? "<br />" + esc(o.note) : "") + "</div>" +
             (("shippingFee" in o)
               ? '<div class="order-meta">' + esc(t("shipping")) + ": " +
@@ -3304,6 +3462,11 @@
             '<div class="order-foot">' +
               '<span class="order-total">' + esc(t(o.shippingFee != null ? "grandTotal" : "total")) + ": " + fmtPrice(o.total) + " " + esc(t("currency")) + "</span>" +
               '<span class="pay-chip">' + esc(t("cod")) + "</span>" +
+              ((o.code && !isCancelled)
+                ? '<button type="button" class="btn btn-danger btn-sm" data-cancel-order="' +
+                  esc(o.code) + '"' + (cancellingCodes[o.code] ? " disabled" : "") + ">" +
+                  esc(t(cancellingCodes[o.code] ? "cancellingOrder" : "cancelOrder")) + "</button>"
+                : "") +
               '<button type="button" class="mini-remove" data-remove-order="' + idx + '">' +
                 esc(t("remove")) + "</button>" +
             "</div></div>";
@@ -3652,6 +3815,7 @@
 
         renderProducts();
         renderCart();
+        updateSuccessCancelUI();
         applySettingsToPage();
         renderAccount();
         if (pdOpen) renderProductDetail();
@@ -3689,6 +3853,11 @@
           if (addBtn) { addToCart(addBtn.getAttribute("data-fav-add")); return; }
           var favRemove = el.closest("[data-fav-remove]");
           if (favRemove) { toggleFavorite(favRemove.getAttribute("data-fav-remove")); return; }
+          var orderCancel = el.closest("[data-cancel-order]");
+          if (orderCancel) {
+            cancelOrder(orderCancel.getAttribute("data-cancel-order"), "account");
+            return;
+          }
           var orderRemove = el.closest("[data-remove-order]");
           if (orderRemove) {
             myOrders.splice(Number(orderRemove.getAttribute("data-remove-order")), 1);
