@@ -1942,6 +1942,11 @@
         var imagesChanged = !!patch.color ||
           !!(patch.variant && sel.variant && sel.variant.images && sel.variant.images.length);
         syncOptionUI(p, imagesChanged);
+        /* Lito only: choosing a model shows that model's photo at once
+           (syncOptionUI above) and pins it — auto-rotation stops for
+           this card so it never flips away on its own afterwards.
+           Thumbnails/arrows still switch the photo manually. */
+        if (p.id === "lito-ultra" && patch.variant) stopCardAutoplay(p.id);
       }
       function selPrice(p, sel) {
         return sel && sel.variant ? Number(sel.variant.price) : Number(p.price);
@@ -2662,6 +2667,9 @@
       var AUTOPLAY_MS = 3000;
       var galleryCtrls = [];
       var galleryObserver = null;
+      /* Product ids whose gallery the visitor pinned by choosing a model
+         (Lito): auto-rotation stays off for them, even after a re-render. */
+      var galleryPinned = {};
 
       function cardImageCount(card) {
         return card.querySelectorAll(".gallery-main").length;
@@ -2709,7 +2717,7 @@
       }
 
       function autoplayBlocked(ctrl) {
-        return !ctrl.card.isConnected || ctrl.hover || ctrl.focus || ctrl.touch ||
+        return ctrl.pinned || !ctrl.card.isConnected || ctrl.hover || ctrl.focus || ctrl.touch ||
           !ctrl.visible || document.hidden ||
           (typeof lb !== "undefined" && lb && lb.open) ||
           (typeof cartOpen !== "undefined" && cartOpen) ||
@@ -2720,7 +2728,10 @@
       function scheduleAutoplay(ctrl, delay) {
         if (ctrl.timer) clearTimeout(ctrl.timer);
         ctrl.timer = null;
-        if (ctrl.reduced) return;
+        /* A pinned gallery (model chosen) never auto-rotates again:
+           every resume path (hover-out, thumbnails, visibility,
+           lightbox/detail close) funnels through here. */
+        if (ctrl.reduced || ctrl.pinned) return;
         ctrl.timer = setTimeout(function () {
           ctrl.timer = null;
           if (autoplayBlocked(ctrl)) {
@@ -2739,6 +2750,20 @@
       function pauseAutoplayAfterManual(card) {
         var ctrl = ctrlFor(card);
         if (ctrl) scheduleAutoplay(ctrl, 6000);
+      }
+
+      /* Pin a product's card gallery on the photo now showing: cancel any
+         pending auto-flip and keep auto-rotation off from here on. Manual
+         flipping (thumbnails, dots, arrows, swipe) is unaffected. */
+      function stopCardAutoplay(productId) {
+        galleryPinned[productId] = true;
+        var card = document.querySelector('.card[data-id="' + productId + '"]');
+        var ctrl = card ? ctrlFor(card) : null;
+        if (ctrl) {
+          ctrl.pinned = true;
+          if (ctrl.timer) clearTimeout(ctrl.timer);
+          ctrl.timer = null;
+        }
       }
 
       function stopGalleryAutoplay() {
@@ -2793,6 +2818,7 @@
           var ctrl = {
             card: card, timer: null, hover: false, focus: false,
             touch: false, visible: !galleryObserver, reduced: reduced,
+            pinned: !!galleryPinned[card.getAttribute("data-id")],
             suppressZoomUntil: 0
           };
           galleryCtrls.push(ctrl);
