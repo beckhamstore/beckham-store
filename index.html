@@ -1941,12 +1941,13 @@
            that carries its own photos. */
         var imagesChanged = !!patch.color ||
           !!(patch.variant && sel.variant && sel.variant.images && sel.variant.images.length);
-        syncOptionUI(p, imagesChanged);
-        /* Lito only: choosing a model shows that model's photo at once
-           (syncOptionUI above) and pins it — auto-rotation stops for
-           this card so it never flips away on its own afterwards.
+        /* Lito only: pin the card BEFORE repainting it. Choosing a model
+           cancels any pending auto-flip and stops auto-rotation for this
+           card alone, so nothing can flip the gallery away while (or
+           after) syncOptionUI jumps it to that model's photo below.
            Thumbnails/arrows still switch the photo manually. */
         if (p.id === "lito-ultra" && patch.variant) stopCardAutoplay(p.id);
+        syncOptionUI(p, imagesChanged);
       }
       function selPrice(p, sel) {
         return sel && sel.variant ? Number(sel.variant.price) : Number(p.price);
